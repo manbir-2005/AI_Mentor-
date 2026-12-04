@@ -13,14 +13,35 @@ const roleSeedsDir = path.join(env.repoRoot, "db", "seeds", "roles");
 /** Load and validate every role seed file (DT-02). An invalid file is rejected whole. */
 export function loadRoleSeeds(dir: string = roleSeedsDir): RoleSeedFile[] {
   const files = fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort();
-  return files.map((file) => validateSeed(JSON.parse(fs.readFileSync(path.join(dir, file), "utf8")) as unknown));
-}
+  const roles = new Set<string>();
+  const result: RoleSeedFile[] = [];
 
+  for (const file of files) {
+    const seed = validateSeed(
+      JSON.parse(fs.readFileSync(path.join(dir, file), "utf8")) as unknown,
+    );
+
+    const roleName = seed.role.trim().toLowerCase();
+
+    if (roles.has(roleName)) {
+      throw new Error(`Duplicate role name: ${seed.role}`);
+    }
+
+    roles.add(roleName);
+    result.push(seed);
+  }
+
+  return result;
+}
 export function validateSeed(input: unknown): RoleSeedFile {
   const seed = input as { role?: string; skills?: unknown[] };
   if (!seed.role || !Array.isArray(seed.skills)) {
     throw new Error("Seed file must contain 'role' and a 'skills' array");
   }
+  if (seed.skills.length === 0) {
+  throw new Error("Role must contain at least one skill");
+}
+
 
   // Seed files use snake_case; accept camelCase too so tests can build fixtures.
   const skills = seed.skills.map((raw) => {
@@ -39,6 +60,9 @@ export function validateSeed(input: unknown): RoleSeedFile {
     if (!skill.skillKey || keys.has(skill.skillKey)) {
       throw new Error(`Duplicate or missing skill key in role ${seed.role}`);
     }
+    if (!/^[a-z][a-z0-9_]*$/.test(skill.skillKey)) {
+  throw new Error(`Invalid skill key format: ${skill.skillKey}`);
+}
     keys.add(skill.skillKey);
     if (!isLevel(skill.targetLevel)) throw new Error(`Invalid target level for ${skill.skillKey}`);
     if (![1, 2, 3].includes(skill.importance)) throw new Error(`Invalid importance for ${skill.skillKey}`);

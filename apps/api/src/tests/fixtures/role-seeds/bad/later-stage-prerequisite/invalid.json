@@ -1,0 +1,7 @@
+{
+  "role": "Later Stage",
+  "skills": [
+    {"skill_key": "python", "target_level": 2, "importance": 2, "stage": 3, "prerequisites": []},
+    {"skill_key": "sql", "target_level": 2, "importance": 2, "stage": 1, "prerequisites": ["python"]}
+  ]
+}

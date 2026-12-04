@@ -26,7 +26,7 @@ export async function migrate(direction: "up" | "down" = "up"): Promise<void> {
   }
 }
 
-const requested = process.argv[2] as "up" | "down" | undefined;
+const requested: string | undefined = process.argv[2];
 if (requested !== "seed-only") {
   migrate(requested === "down" ? "down" : "up")
     .then(() => closePool())
@@ -36,3 +36,4 @@ if (requested !== "seed-only") {
       process.exitCode = 1;
     });
 }
+

@@ -1,0 +1,6 @@
+{
+  "role": "Missing Prerequisite",
+  "skills": [
+    {"skill_key": "sql", "target_level": 2, "importance": 2, "stage": 2, "prerequisites": ["unknown_skill"]}
+  ]
+}

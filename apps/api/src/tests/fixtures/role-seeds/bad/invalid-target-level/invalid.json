@@ -1,0 +1,6 @@
+{
+  "role": "Invalid Level",
+  "skills": [
+    {"skill_key": "python", "target_level": 5, "importance": 2, "stage": 1, "prerequisites": []}
+  ]
+}
