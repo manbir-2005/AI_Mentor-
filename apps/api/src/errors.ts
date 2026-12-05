@@ -28,6 +28,8 @@ export const forbidden = (message = "You may only access your own data") =>
   new ApiError(403, "FORBIDDEN", message);
 export const notFound = (message = "Resource not found") =>
   new ApiError(404, "NOT_FOUND", message);
+/** The request clashes with the resource's state, e.g. a quiz that is already submitted. */
+export const conflict = (message: string) => new ApiError(409, "CONFLICT", message);
 export const unprocessable = (message: string) =>
   new ApiError(422, "AI_VALIDATION_ERROR", message);
 export const tooManyRequests = (message: string, details: unknown[] = []) =>

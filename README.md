@@ -50,7 +50,10 @@ npm install
 Copy-Item .env.example .env          # then fill in JWT_SECRET and provider keys
 docker compose up -d                 # PostgreSQL on 5432, Redis on 6379
 # If 5432 is busy: set POSTGRES_PORT=5433 in .env and match DATABASE_URL
-npm run migrate                      # apply db/migrations (additive + reversible)
+npm run migrate                      # apply pending db/migrations (additive + reversible)
+# npm run migrate -- status          # list applied migrations
+# npm run migrate -- down            # roll back the newest migration only (down 2, down all)
+# npm run migrate -- baseline 006_operational_tables.sql   # once, for a DB migrated before history existed
 npm run lint
 npm test
 npm run dev:api                      # http://localhost:4000
@@ -80,7 +83,7 @@ without API keys. Switch to `gemini` or `groq` with the matching key in `.env`.
 | User API shell | Scaffold | Health, CORS/helmet, versioned routes, JWT/ownership middleware, error contract, rate-limit fallback, feature-flag guard |
 | Deterministic logic | Implemented | Gap calculation, path ordering (FR-B07), role fit (FR-B12), seed validation (DT-02) with unit tests |
 | AI service | Scaffold + core | Prompt registry, provider interface (Gemini/Groq/Mock), validation, safety, retry/backup orchestration with tests |
-| Database | Scaffold | Six reversible migrations covering the 12 SRS tables plus proposed operational tables |
+| Database | Scaffold | Seven reversible migrations covering the 12 SRS tables, the quiz flow and proposed operational tables; the runner records history in `schema_migrations` |
 | Seeds and flags | Complete | Seven role seed files, syllabus mapping, foundation skills, all Phase 2 settings off |
 | CI and docs | Complete | GitHub Actions (lint, tests, build, secret scan), CONTRIBUTING, SECURITY, product flow, architecture, API contract |
 | Business endpoints | Stubs | Quiz, onboarding persistence, path, lessons and admin CRUD return `501 NOT_IMPLEMENTED` |
@@ -239,6 +242,12 @@ levels 0–3 and importance 1–3, bounded quiz scores, indexes on owner/lookup 
 explicit `ON DELETE` rules, and transactions around quiz submission, verified-level
 updates, path rebuilds, and topic completion.
 
+Quiz flow (`007_quiz_flow.sql`): a `Quiz_Results` row is created when a quiz is generated
+and becomes its result when the learner submits (`submitted_at`). Questions for delivery
+are read only through the `quiz_questions_public` view, which has no answer columns;
+`correct_option` and `explanation` are read only by the scorer and by the result after
+submission (DT-08). See `apps/api/src/modules/quiz/quiz.repository.ts`.
+
 ## Role seed files
 
 A role is data, not code. Each role has one seed file holding its skills, target levels,
@@ -373,7 +382,7 @@ services/ai_service/           # FastAPI generation service
 │   └── schemas.py
 └── tests/                     # pytest
 db/
-├── migrations/                # six reversible SQL migrations
+├── migrations/                # seven reversible SQL migrations
 └── seeds/
     ├── roles/                 # one JSON file per role
     ├── syllabus_mapping.json
