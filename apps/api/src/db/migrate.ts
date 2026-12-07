@@ -27,7 +27,7 @@ export async function migrate(direction: "up" | "down" = "up"): Promise<void> {
 }
 
 const requested = process.argv[2] as "up" | "down" | undefined;
-if (requested !== "seed-only") {
+if (requested === undefined || requested === "up" || requested === "down") {
   migrate(requested === "down" ? "down" : "up")
     .then(() => closePool())
     .then(() => console.log("[migrate] done"))
