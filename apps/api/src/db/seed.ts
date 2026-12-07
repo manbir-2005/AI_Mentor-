@@ -18,9 +18,13 @@ export function loadRoleSeeds(dir: string = roleSeedsDir): RoleSeedFile[] {
 
 export function validateSeed(input: unknown): RoleSeedFile {
   const seed = input as { role?: string; skills?: unknown[] };
-  if (!seed.role || !Array.isArray(seed.skills)) {
-    throw new Error("Seed file must contain 'role' and a 'skills' array");
-  }
+  if (
+  typeof seed.role !== "string" ||
+  !seed.role.trim() ||
+  !Array.isArray(seed.skills)
+) {
+  throw new Error("Seed file must contain a non-empty 'role' string and a 'skills' array");
+}
 
   // Seed files use snake_case; accept camelCase too so tests can build fixtures.
   const skills = seed.skills.map((raw) => {

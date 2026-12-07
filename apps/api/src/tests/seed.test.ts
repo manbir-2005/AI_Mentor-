@@ -19,4 +19,21 @@ describe("role seed files (DT-02)", () => {
       }),
     ).toThrow(/loop/i);
   });
+  it("rejects a non-string role name", () => {
+    expect(() =>
+      validateSeed({
+        role: 123,
+        skills: [],
+      }),
+    ).toThrow(/non-empty 'role' string/i);
+  });
+
+  it("rejects a whitespace-only role name", () => {
+    expect(() =>
+      validateSeed({
+        role: "   ",
+        skills: [],
+      }),
+    ).toThrow(/non-empty 'role' string/i);
+  });
 });
