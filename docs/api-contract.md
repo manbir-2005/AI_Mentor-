@@ -14,8 +14,11 @@ repeat request within 5 seconds (NFR-09). Lesson responses may use SSE (`text/ev
 | Quiz | `POST /quiz/generate`, `POST /quiz/:quizId/submit`, `GET /quiz/:quizId/result` |
 | Path | `POST /path/generate`, `GET /path`, `GET /path/:pathId` |
 | Content | `GET /path/:pathId/items/:itemId/outline`, `GET /path/:pathId/lessons/:lessonId`, `GET|POST /path/:pathId/lessons/:lessonId/check` |
-| Learning | `GET /learning/dashboard`, `POST /learning/topics/:progressId/complete` |
+| Learning | `GET /learning/dashboard`, `GET /learning/summary`, `GET /learning/history`, `GET /learning/resources`, `POST /learning/topics/complete`, `POST /learning/topics/:progressId/complete` |
+| AI tutor | `POST /ai/tutor` (question, optional skillKey/level/language), `GET /ai/status` |
+| Account | `POST /auth/password` (authenticated password change) |
 | Admin | `GET /admin/flags`, `GET /admin/roles`, `GET /admin/audit`, `PUT /admin/prompts` |
+| Public site data | `GET /site/stats`, `GET /site/reviews` (public, counted from PostgreSQL) |
 | Health | `GET /health` (public) |
 
 ## Error contract

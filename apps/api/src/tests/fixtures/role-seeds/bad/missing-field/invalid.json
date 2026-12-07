@@ -1,0 +1,6 @@
+{
+  "role": "Missing Field",
+  "skills": [
+    {"skill_key": "python", "importance": 2, "stage": 1, "prerequisites": []}
+  ]
+}

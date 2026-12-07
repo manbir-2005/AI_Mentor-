@@ -36,4 +36,10 @@ def validate_payload(task: str, payload: dict) -> dict:
             raise ValidationError("Lesson must contain all five named parts")
         return payload
 
+    if task == "tutor":
+        answer = payload.get("answer")
+        if not isinstance(answer, str) or not answer.strip() or len(answer) > 4000:
+            raise ValidationError("Tutor answer must be non-empty text of at most 4000 characters")
+        return payload
+
     raise ValidationError(f"Unknown generation task: {task}")

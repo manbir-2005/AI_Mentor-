@@ -16,7 +16,13 @@
     "build": "npm run build --workspace @ai-mentor/shared && npm run build --workspace @ai-mentor/api && npm run build --workspace @ai-mentor/web",
     "test": "npm run test --workspace @ai-mentor/shared && npm run test --workspace @ai-mentor/api && npm run test --workspace @ai-mentor/web",
     "lint": "npm run lint --workspace @ai-mentor/api && npm run lint --workspace @ai-mentor/web",
-    "migrate": "npm run migrate --workspace @ai-mentor/api"
+    "migrate": "npm run migrate --workspace @ai-mentor/api",
+    "seed": "npm run seed --workspace @ai-mentor/api",
+    "seed:demo": "docker compose exec -T api sh -lc \"cd /app && ./node_modules/.bin/tsx apps/api/src/db/seedDemo.ts\"",
+    "dev:token": "npm run dev:token --workspace @ai-mentor/api --silent --",
+    "docker:up": "docker compose up --build -d",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f"
   },
   "devDependencies": {
     "typescript": "^5.6.3"

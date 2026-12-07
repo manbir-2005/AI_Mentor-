@@ -14,6 +14,20 @@ export interface User {
   loginProvider: "email" | "google";
 }
 
+/** Returned by /auth/register, /auth/login and /auth/me. */
+export interface AuthUser {
+  userId: string;
+  email: string;
+  role: "learner" | "admin";
+  /** False means the next stop is onboarding (FR-A01). */
+  hasProfile: boolean;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: AuthUser;
+}
+
 /** Student_Profile (FR-A02, DT-01). */
 export interface StudentProfile {
   profileId: string;
@@ -65,8 +79,17 @@ export interface QuizResult {
   quizId: string;
   studentId: string;
   skillKey: string;
-  score: number;
-  verifiedLevel: Level;
+  score: number | null;
+  verifiedLevel: Level | null;
+}
+
+export interface TopicProgress {
+  progressId: string;
+  pathId: string;
+  skillKey: string;
+  topic: string;
+  topicOrder: number;
+  done: boolean;
 }
 
 export interface PathItem {
@@ -86,6 +109,64 @@ export interface LearningPath {
   roleId: string;
   progress: number;
   items: PathItem[];
+}
+
+/** One role skill on the dashboard (FR-B18). An unverified claim shows level 0. */
+export interface DashboardSkill {
+  skillKey: string;
+  skillName: string;
+  verifiedLevel: Level;
+  /** Null for an undecided learner's Foundation skills, which have no role target. */
+  targetLevel: Level | null;
+  proven: boolean;
+}
+
+/** One path item on the dashboard, in path order. */
+export interface DashboardPathItem {
+  position: number;
+  skillKey: string;
+  skillName: string;
+  /** Null on the Foundation path of an undecided learner. */
+  gap: number | null;
+  /** Every topic in the item's outline is done; false while there is no outline (FR-B19). */
+  finished: boolean;
+  topicsDone: number;
+  /** Null until the item's outline is generated. */
+  topicsTotal: number | null;
+}
+
+/** First unfinished topic of the first unfinished path item (FR-B19). */
+export interface NextTopic {
+  skillKey: string;
+  skillName: string;
+  /** Null when the item has no outline yet: opening the item generates it. */
+  topic: string | null;
+  topicNumber: number | null;
+  topicCount: number | null;
+}
+
+/** GET /learning/dashboard and GET /path/:pathId (FR-B17 to FR-B20). */
+export interface DashboardView {
+  pathId: string | null;
+  roleId: string | null;
+  /** Target role name, or "Not sure yet" (FR-B17). */
+  role: string;
+  /** Link to the role ranking for an undecided learner, otherwise null (FR-B17). */
+  roleRankingLink: string | null;
+  skills: DashboardSkill[];
+  items: DashboardPathItem[];
+  /** Null when every path item is finished. */
+  nextTopic: NextTopic | null;
+  /** 0 to 100, rounded down; null without a role (FR-B20). */
+  percentComplete: number | null;
+}
+
+/** GET /path: one entry per path of the learner, newest first. */
+export interface PathSummary {
+  pathId: string;
+  roleId: string;
+  role: string;
+  createdAt: string;
 }
 
 export interface TopicOutline {
@@ -120,6 +201,45 @@ export interface ApiErrorBody {
   };
 }
 
+/** Per-learner numbers behind the post-login dashboard cards. */
+export interface LearningSummary {
+  percentComplete: number | null;
+  verifiedSkills: number;
+  totalSkills: number;
+  quizzesTaken: number;
+  quizzesPassed: number;
+  averageScore: number;
+  topicsDone: number;
+  pathItems: number;
+  paths: number;
+  /** Rank among learners with a chosen role, computed from real verified levels. */
+  rank: number | null;
+  cohortSize: number;
+}
+
+/** Public landing-page numbers, read from PostgreSQL rather than hard-coded. */
+export interface SiteStats {
+  learners: number;
+  roles: number;
+  skills: number;
+  paths: number;
+  lessons: number;
+  outlines: number;
+  quizzes: number;
+  reviews: number;
+  averageRating: number;
+}
+
+export interface SiteReview {
+  id: string;
+  author: string;
+  role: string;
+  rating: number;
+  title: string;
+  body: string;
+  createdAt: string;
+}
+
 export interface FeatureFlags {
   video: boolean;
   voice: boolean;
@@ -129,7 +249,7 @@ export interface FeatureFlags {
   lessonRegenerate: boolean;
 }
 
-export type GenerationTask = "quiz" | "retest" | "outline" | "lesson" | "lesson_check";
+export type GenerationTask = "quiz" | "retest" | "outline" | "lesson" | "lesson_check" | "tutor";
 
 /** Only non-personal context is ever sent to the AI service (AI-17). */
 export interface GenerationContext {
@@ -137,5 +257,8 @@ export interface GenerationContext {
   skillKey: string;
   level: Level;
   topic?: string;
+  /** Only for the tutor task; never contains personal data (AI-17). */
+  question?: string;
+  language?: string;
   promptVersion: string;
 }

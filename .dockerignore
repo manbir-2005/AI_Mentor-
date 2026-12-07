@@ -1,0 +1,28 @@
+# Dependencies and build output (installed/built inside the images)
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+build/
+coverage/
+
+# Secrets and local environment
+.env
+.env.*.local
+*.pem
+*.key
+
+# VCS, CI and large artefacts not needed by the images
+.git/
+.github/
+docs/
+Doccumnets/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Logs
+*.log

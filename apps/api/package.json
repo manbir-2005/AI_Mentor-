@@ -10,13 +10,17 @@
     "start": "node dist/index.js",
     "test": "vitest run",
     "lint": "tsc --noEmit -p tsconfig.json",
-    "migrate": "tsx src/db/migrate.ts"
+    "migrate": "tsx src/db/migrate.ts",
+    "seed": "tsx src/db/seedDb.ts",
+    "dev:token": "tsx src/db/devToken.ts"
   },
   "dependencies": {
     "@ai-mentor/shared": "*",
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.21.1",
+    "firebase-admin": "^14.5.1",
     "helmet": "^8.0.0",
     "jsonwebtoken": "^9.0.2",
     "pg": "^8.13.1",

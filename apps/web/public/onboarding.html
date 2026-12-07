@@ -1,0 +1,1658 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>AI Mentor — Onboarding Studio</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #eef2f6;
+      --bg-mesh-1: rgba(14, 116, 144, 0.10);
+      --bg-mesh-2: rgba(217, 119, 6, 0.08);
+      --surface: #ffffff;
+      --surface-2: #f4f7fa;
+      --surface-3: #e7eef4;
+      --ink: #0c1821;
+      --muted: #516471;
+      --line: #d6e0e8;
+      --line-strong: #b8c8d4;
+      --accent: #0b6e8c;
+      --accent-2: #1496ba;
+      --accent-ink: #ffffff;
+      --accent-soft: #dff2f7;
+      --target: #c2410c;
+      --target-soft: #ffece4;
+      --warn: #925800;
+      --warn-soft: #fef3d6;
+      --bad: #b91c1c;
+      --bad-soft: #fee8e8;
+      --good: #157347;
+      --good-soft: #def5e9;
+      --panel: #08151e;
+      --panel-2: #102432;
+      --panel-ink: #f0f7fa;
+      --panel-muted: #8fb0c0;
+      --panel-line: #1f394a;
+      --panel-accent: #38c6e8;
+      --shadow-sm: 0 2px 8px -2px rgba(8, 21, 30, 0.06);
+      --shadow-lg: 0 20px 44px -16px rgba(8, 21, 30, 0.14);
+      --font-head: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+      --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    :root[data-effective="dark"] {
+      color-scheme: dark;
+      --bg: #070e14;
+      --bg-mesh-1: rgba(56, 198, 232, 0.09);
+      --bg-mesh-2: rgba(245, 158, 11, 0.07);
+      --surface: #0e1b24;
+      --surface-2: #132430;
+      --surface-3: #1b3140;
+      --ink: #ebf2f6;
+      --muted: #98aebc;
+      --line: #213746;
+      --line-strong: #325064;
+      --accent: #38c6e8;
+      --accent-2: #68d6f0;
+      --accent-ink: #041d26;
+      --accent-soft: #0e3847;
+      --target: #ff945c;
+      --target-soft: #3a1f12;
+      --warn: #f6c453;
+      --warn-soft: #35280d;
+      --bad: #ff8a80;
+      --bad-soft: #3b1515;
+      --good: #6ee7a8;
+      --good-soft: #103624;
+      --panel: #040b10;
+      --panel-2: #0c1a24;
+      --panel-line: #1a303f;
+      --shadow-sm: 0 2px 10px -2px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 22px 48px -16px rgba(0, 0, 0, 0.6);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(900px 520px at 8% -5%, var(--bg-mesh-1), transparent 65%),
+        radial-gradient(700px 460px at 95% 8%, var(--bg-mesh-2), transparent 60%);
+      color: var(--ink);
+      font: 15px/1.55 var(--font-body);
+      padding: max(20px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(56px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4 { font-family: var(--font-head); margin: 0; text-wrap: balance; letter-spacing: -0.025em; }
+    button, input, select { font: inherit; color: inherit; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    [hidden] { display: none !important; }
+    .sr-only { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    .mono-txt { font-family: var(--font-mono); }
+
+    .wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 310px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .rail {
+      position: sticky;
+      top: 20px;
+      background: linear-gradient(180deg, var(--panel) 0%, #061018 100%);
+      color: var(--panel-ink);
+      border: 1px solid var(--panel-line);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .rail::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle at 1px 1px, rgba(143, 176, 192, 0.11) 1px, transparent 0);
+      background-size: 20px 20px;
+      pointer-events: none;
+    }
+    .rail > * { position: relative; z-index: 1; }
+    .rail-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-head); font-weight: 700; font-size: 18px; }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 11px;
+      background: linear-gradient(135deg, var(--panel-accent), #0ea5e9);
+      color: #041d26; display: grid; place-items: center; font-size: 13px; font-weight: 800;
+    }
+    .theme-btn {
+      background: var(--panel-2); border: 1px solid var(--panel-line); color: var(--panel-ink);
+      border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--panel-accent); }
+
+    .rail-meter {
+      display: flex; align-items: center; gap: 14px; padding: 12px 14px;
+      border-radius: 16px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--panel-line); margin-bottom: 18px;
+    }
+    .ring-wrap { position: relative; width: 46px; height: 46px; flex: none; }
+    .ring-wrap svg { width: 46px; height: 46px; transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: var(--panel-line); stroke-width: 4.5; }
+    .ring-fg { fill: none; stroke: var(--panel-accent); stroke-width: 4.5; stroke-linecap: round; transition: stroke-dashoffset .4s var(--ease); }
+    .ring-pct { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-mono); font-size: 11px; font-weight: 600; }
+    .rail-meter-txt b { display: block; font-size: 13.5px; font-family: var(--font-head); }
+    .rail-meter-txt span { display: block; font-size: 12px; color: var(--panel-muted); }
+
+    .route { list-style: none; margin: 0; padding: 0; position: relative; }
+    .route::before { content: ""; position: absolute; left: 15px; top: 18px; bottom: 18px; width: 2px; background: var(--panel-line); }
+    .route .fill { position: absolute; left: 15px; top: 18px; width: 2px; background: linear-gradient(180deg, var(--panel-accent), #34d399); transition: height .4s var(--ease); }
+    .route li { position: relative; }
+    .route button {
+      position: relative; width: 100%; display: flex; gap: 13px; align-items: center; text-align: left;
+      background: none; border: 0; padding: 8px 8px 8px 0; color: var(--panel-muted); cursor: pointer; border-radius: 12px;
+    }
+    .route button:disabled { cursor: default; opacity: 0.65; }
+    .route button:not(:disabled):hover { color: var(--panel-ink); }
+    .route .st {
+      flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+      font-size: 12.5px; font-weight: 700; background: var(--panel); border: 2px solid var(--panel-line); z-index: 1;
+    }
+    .route li.done .st { background: var(--panel-accent); border-color: var(--panel-accent); color: #041d26; }
+    .route li.current .st { border-color: var(--panel-accent); color: var(--panel-accent); box-shadow: 0 0 0 5px rgba(56, 198, 232, 0.2); background: #0a2230; }
+    .route li.current button, .route li.done button { color: var(--panel-ink); }
+    .route li.current button { font-weight: 600; }
+    .route .opt { display: block; font-size: 11px; font-weight: 400; color: var(--panel-muted); }
+
+    .snap { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--panel-line); font-size: 12.5px; display: grid; gap: 8px; }
+    .snap h3 { font-size: 10.5px; text-transform: uppercase; letter-spacing: .1em; color: var(--panel-muted); font-family: var(--font-body); font-weight: 700; }
+    .snap .row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+    .snap .row span:first-child { color: var(--panel-muted); }
+    .snap .row span:last-child { text-align: right; font-weight: 600; color: var(--panel-ink); }
+    .saved { margin-top: 12px; min-height: 18px; font-size: 12px; color: #5eead4; font-weight: 600; }
+
+    .qa-box { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--panel-line); }
+    .qa-box summary { font-size: 11.5px; color: var(--panel-muted); cursor: pointer; list-style: none; display: flex; justify-content: space-between; font-weight: 600; }
+    .qa-box summary::-webkit-details-marker { display: none; }
+    .qa-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .qa-pills button { background: var(--panel-2); border: 1px solid var(--panel-line); color: var(--panel-ink); border-radius: 8px; padding: 5px 9px; font-size: 11.5px; cursor: pointer; }
+    .qa-pills button[aria-pressed="true"] { background: var(--panel-accent); border-color: var(--panel-accent); color: #041d26; font-weight: 700; }
+    .mobilebar { display: none; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 24px;
+      padding: 36px 40px; min-width: 0; box-shadow: var(--shadow-lg);
+      animation: enter .3s var(--ease) both;
+    }
+    @keyframes enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    .step-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+    .kicker {
+      display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 999px;
+      background: var(--accent-soft); font-size: 11.5px; font-weight: 700; letter-spacing: .06em;
+      text-transform: uppercase; color: var(--accent);
+    }
+    .eta-pill { font-size: 12px; font-weight: 600; color: var(--muted); background: var(--surface-2); border: 1px solid var(--line); padding: 4px 10px; border-radius: 999px; }
+    .card h2 { font-size: 32px; line-height: 1.12; margin-bottom: 10px; }
+    .lede { color: var(--muted); margin: 0 0 24px; max-width: 64ch; font-size: 15.5px; }
+
+    .field { margin-bottom: 24px; }
+    .lbl { display: block; font-weight: 700; font-size: 14.5px; margin-bottom: 10px; }
+    .hint { color: var(--muted); font-size: 13px; margin-top: 8px; }
+    .err { color: var(--bad); font-size: 13px; margin-top: 8px; display: none; font-weight: 600; }
+    .invalid .err { display: block; }
+    .invalid .choice-card, .invalid .role > div { border-color: var(--bad) !important; }
+
+    .banner {
+      background: linear-gradient(90deg, var(--accent-soft), var(--surface-2));
+      border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; margin-bottom: 22px;
+      font-size: 14px; display: flex; gap: 12px; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    }
+    .banner-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .linkbtn, .editbtn { background: none; border: 0; color: var(--accent); font-weight: 700; cursor: pointer; text-decoration: underline; padding: 2px 4px; }
+    .editbtn { margin-left: 8px; font-size: 13px; }
+
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+    .choice { position: relative; }
+    .choice input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .choice-card {
+      height: 100%; padding: 13px 15px; border-radius: 14px; border: 1.5px solid var(--line);
+      background: var(--surface-2); display: flex; flex-direction: column; gap: 3px;
+      transition: border-color .15s, background .15s;
+    }
+    .choice:hover .choice-card { border-color: var(--accent); }
+    .choice-card b { font-weight: 600; font-size: 14.5px; }
+    .choice-card small { font-size: 12px; color: var(--muted); }
+    .choice input:checked + .choice-card { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
+    .choice input:checked + .choice-card b { color: var(--accent); }
+    .choice input:focus-visible + .choice-card { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+    .search-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; padding: 10px 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); }
+    .search-bar input { flex: 1 1 180px; border: 0; background: transparent; padding: 4px 0; font-size: 14.5px; min-width: 0; }
+    .search-bar input:focus { outline: none; }
+    .search-count { font-size: 12px; font-weight: 600; color: var(--muted); }
+
+    .affinity-box {
+      padding: 13px 16px; border-radius: 14px; margin-bottom: 20px;
+      background: linear-gradient(90deg, var(--good-soft), var(--surface-2));
+      border: 1px solid var(--line); font-size: 13.5px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .affinity-box b { color: var(--good); }
+
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pills label { position: relative; }
+    .pills input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .pills span {
+      display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px;
+      border: 1.5px solid var(--line); background: var(--surface-2); font-weight: 500; user-select: none; min-height: 40px;
+    }
+    .pills span em.cat { font-style: normal; font-size: 10.5px; font-weight: 700; text-transform: uppercase; padding: 1px 6px; border-radius: 6px; background: var(--surface); color: var(--muted); }
+    .pills label:hover span { border-color: var(--accent); }
+    .pills input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+    .pills input:checked + span em.cat { background: rgba(255, 255, 255, 0.22); color: var(--accent-ink); }
+    .pills.multi input:checked + span::before { content: "✓"; font-weight: 700; }
+    .pills input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+    .chip-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .chip-custom { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px 6px 14px; border-radius: 999px; background: var(--accent-soft); border: 1.5px solid var(--accent); font-weight: 600; font-size: 13.5px; }
+    .chip-custom em { font-style: normal; font-size: 11px; color: var(--accent); background: var(--surface); padding: 1px 7px; border-radius: 999px; font-family: var(--font-mono); }
+    .chip-custom button { border: 0; background: var(--surface); color: var(--ink); width: 22px; height: 22px; border-radius: 50%; cursor: pointer; display: grid; place-items: center; font-weight: 700; }
+    .chip-custom button:hover { background: var(--bad); color: #fff; }
+
+    .group-title { font-size: 11.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 0 0 9px; }
+    .group { margin-bottom: 22px; }
+    .addrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    input[type=text] { flex: 1 1 200px; max-width: 340px; min-height: 44px; padding: 9px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface-2); min-width: 0; }
+    input[type=text]:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+
+    .btn {
+      border-radius: 12px; padding: 11px 20px; min-height: 44px; font-weight: 600; cursor: pointer;
+      border: 1.5px solid var(--line); background: var(--surface); box-shadow: var(--shadow-sm);
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: var(--accent); color: var(--accent-ink); }
+    .btn.ghost { border-color: transparent; background: transparent; box-shadow: none; color: var(--muted); }
+    .btn.ghost:hover { background: var(--surface-2); color: var(--ink); }
+    .btn.sm { min-height: 36px; padding: 6px 13px; font-size: 13px; border-radius: 10px; }
+
+    .nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+    .nav-right { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .subjects { display: grid; gap: 10px; }
+    .subj { position: relative; }
+    .subj input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .subj-card {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center;
+      padding: 15px 18px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--surface-2);
+    }
+    .subj:hover .subj-card { border-color: var(--accent); }
+    .subj input:checked + .subj-card { border-color: var(--accent); background: var(--accent-soft); }
+    .subj input:focus-visible + .subj-card { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .subj-name b { display: block; font-weight: 600; font-size: 15px; }
+    .subj-name small { color: var(--muted); font-size: 12.5px; }
+    .bridge-arrow { color: var(--muted); font-weight: 700; }
+    .tag { font-size: 12px; padding: 5px 11px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); font-weight: 600; white-space: nowrap; }
+    .subj input:checked + .subj-card .tag { background: var(--warn-soft); border-color: transparent; color: var(--warn); }
+
+    .roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    .role { position: relative; }
+    .role input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .role > div {
+      height: 100%; padding: 17px; border: 1.5px solid var(--line); border-radius: 18px;
+      background: var(--surface-2); display: flex; flex-direction: column; gap: 5px;
+    }
+    .role:hover > div { border-color: var(--accent); }
+    .role-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .role .mono {
+      width: 36px; height: 36px; border-radius: 11px; background: var(--surface); border: 1px solid var(--line);
+      color: var(--accent); display: grid; place-items: center; font-family: var(--font-head); font-weight: 700; font-size: 13px;
+    }
+    .role .overlap { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--good-soft); color: var(--good); }
+    .role b { font-family: var(--font-head); font-size: 16.5px; }
+    .role small { color: var(--muted); flex: 1; }
+    .role .count { font-size: 12px; color: var(--muted); margin-top: 6px; font-weight: 600; }
+    .role input:checked + div { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
+    .role input:checked + div .mono { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .role input:focus-visible + div { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .role.unsure > div { border-style: dashed; background: var(--surface); }
+
+    .rolepreview { margin-top: 20px; padding: 20px; border-radius: 18px; background: var(--surface-2); border: 1px solid var(--line); font-size: 14px; }
+    .rp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .rp-head strong { font-family: var(--font-head); font-size: 18px; }
+    .stages-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+    .stage-col { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+    .stage-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--accent); margin-bottom: 8px; }
+    .stage-item { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13px; }
+    .stage-item:first-of-type { border-top: 0; }
+    .lv-bars { display: inline-flex; gap: 2px; align-items: center; }
+    .lv-bars i { width: 7px; height: 10px; border-radius: 2px; background: var(--line); display: block; }
+    .lv-bars i.on { background: var(--target); }
+    .prereq-strip { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+    .warnnote { font-size: 13px; color: var(--warn); background: var(--warn-soft); border-radius: 12px; padding: 10px 14px; margin-top: 14px; font-weight: 600; }
+
+    .pane, .done-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 26px; align-items: start; }
+    .aside { position: sticky; top: 20px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 20px; padding: 18px; min-width: 0; }
+    .aside h3 { font-size: 16.5px; margin-bottom: 2px; }
+    .aside .sub { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .radar { width: 100%; height: auto; display: block; overflow: visible; }
+    .radar .ring { fill: none; stroke: var(--line); stroke-width: 1; }
+    .radar .axis { stroke: var(--line); stroke-width: 1; }
+    .radar .mine { fill: var(--accent); fill-opacity: .24; stroke: var(--accent); stroke-width: 2.4; stroke-linejoin: round; }
+    .radar .goal { fill: none; stroke: var(--target); stroke-width: 2; stroke-dasharray: 5 4; stroke-linejoin: round; }
+    .radar .dot { fill: var(--accent); }
+    .radar .dot.hi { fill: var(--target); }
+    .radar text { font: 600 12.5px var(--font-body); fill: var(--ink); }
+    .radar text.hi { fill: var(--accent); font-weight: 700; }
+    .radar .lv { fill: var(--muted); font-size: 9.5px; font-weight: 600; }
+    .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+    .legend i { display: inline-block; width: 16px; height: 0; border-top: 3px solid var(--accent); vertical-align: middle; margin-right: 6px; }
+    .legend i.t { border-top: 3px dashed var(--target); }
+
+    .stat-card { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); display: grid; gap: 8px; font-size: 13px; }
+    .stat-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .pill-mini { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
+    .pill-mini.good { background: var(--good-soft); border-color: transparent; color: var(--good); }
+    .pill-mini.warn { background: var(--warn-soft); border-color: transparent; color: var(--warn); }
+
+    .levelhelp {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px;
+      font-size: 12.5px; color: var(--muted); background: var(--surface-2);
+      border: 1px solid var(--line); border-radius: 14px; padding: 11px 15px; margin: 0 0 16px;
+    }
+    .levelhelp b { color: var(--ink); }
+
+    .skills { display: grid; gap: 12px; }
+    .skill { border: 1.5px solid var(--line); border-radius: 18px; padding: 15px 16px; background: var(--surface-2); min-width: 0; margin: 0; }
+    .skill-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+    .skill-top b { font-weight: 700; font-size: 15.5px; }
+    .skill-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .badge-hs { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); font-weight: 700; }
+    .badge-gap { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; font-weight: 700; }
+    .badge-gap.proven { background: var(--good-soft); color: var(--good); }
+    .badge-gap.open { background: var(--target-soft); color: var(--target); }
+
+    .seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .seg label { position: relative; }
+    .seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; z-index: 1; }
+    .seg span {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+      padding: 8px 4px; min-height: 42px; border-radius: 11px; border: 1.5px solid var(--line);
+      background: var(--surface); font-size: 12.5px; font-weight: 600; line-height: 1.2;
+    }
+    .seg span small.tgt-mark { display: block; font-size: 10px; font-weight: 700; color: var(--target); margin-top: 2px; }
+    .skill[data-lv="1"] .seg label:nth-child(2) span,
+    .skill[data-lv="2"] .seg label:nth-child(n+2):nth-child(-n+3) span,
+    .skill[data-lv="3"] .seg label:nth-child(n+2) span { background: var(--accent-soft); border-color: var(--accent); }
+    .skill .seg input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .skill .seg input:checked + span small.tgt-mark { color: var(--accent-ink); }
+    .seg input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+    .gap-meter { margin-top: 10px; display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+    .gap-track { flex: 1; height: 5px; border-radius: 999px; background: var(--surface); overflow: hidden; display: flex; }
+    .gap-fill { height: 100%; background: var(--accent); }
+    .gap-fill.done { background: var(--good); }
+
+    .ranked { display: grid; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
+    .ranked li {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center;
+      padding: 15px 17px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--surface-2);
+    }
+    .ranked li.best { border-color: var(--accent); background: var(--accent-soft); }
+    .best-badge {
+      display: inline-flex; align-items: center; margin-left: 8px; padding: 2px 10px; border-radius: 999px;
+      background: var(--accent); color: var(--accent-ink); font-size: 11px; font-weight: 700; vertical-align: middle;
+    }
+    .ranked .meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .ranked .pct { font-family: var(--font-head); font-weight: 700; font-size: 21px; margin-right: 12px; }
+    .bar { grid-column: 1 / -1; height: 7px; border-radius: 4px; background: var(--surface); overflow: hidden; }
+    .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 4px; }
+
+    .sum { display: grid; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; margin: 0 0 20px; }
+    .sum > div { display: grid; grid-template-columns: 185px minmax(0, 1fr); gap: 12px; padding: 13px 16px; border-top: 1px solid var(--line); background: var(--surface-2); }
+    .sum > div:first-child { border-top: 0; }
+    .sum dt { color: var(--muted); font-weight: 600; }
+    .sum dd { margin: 0; overflow-wrap: anywhere; }
+
+    .quiz-rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 18px; }
+    .rule-tile { padding: 13px 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); }
+    .rule-tile b { display: block; font-family: var(--font-head); font-size: 15px; margin-bottom: 2px; }
+    .rule-tile span { font-size: 12.5px; color: var(--muted); }
+
+    .hero-done {
+      display: flex; align-items: flex-start; gap: 16px; flex-wrap: wrap; padding: 20px;
+      border-radius: 20px; background: linear-gradient(135deg, var(--good-soft), var(--accent-soft));
+      border: 1px solid var(--line); margin-bottom: 22px;
+    }
+    .done-mark { width: 50px; height: 50px; border-radius: 16px; background: var(--good); color: #fff; display: grid; place-items: center; font-size: 24px; font-weight: 800; flex: none; }
+
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; padding: 5px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); margin-bottom: 20px; }
+    .tab-btn { flex: 1 1 140px; padding: 9px 14px; border-radius: 10px; border: 0; background: transparent; font-weight: 600; font-size: 13.5px; cursor: pointer; color: var(--muted); }
+    .tab-btn[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+
+    .plan { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; counter-reset: q; }
+    .plan li { display: flex; gap: 12px; align-items: center; padding: 12px 15px; border: 1.5px solid var(--line); border-radius: 15px; background: var(--surface-2); }
+    .plan li::before { counter-increment: q; content: counter(q); flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+    .plan .meta-col { min-width: 0; flex: 1; }
+    .plan .reason { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .plan .lv { margin-left: auto; font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); white-space: nowrap; font-weight: 600; }
+
+    pre { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 15px; overflow-x: auto; font: 12.5px/1.5 var(--font-mono); margin: 12px 0; max-height: 360px; max-width: 100%; }
+    .tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+    .toast { color: var(--good); font-weight: 700; font-size: 13px; }
+
+    .state-box { padding: 40px 22px; text-align: center; border-radius: 20px; border: 1.5px dashed var(--line); background: var(--surface-2); }
+    .state-box.error { border-color: var(--bad); background: var(--bad-soft); }
+    .spinner { width: 38px; height: 38px; border-radius: 50%; border: 3.5px solid var(--line); border-top-color: var(--accent); margin: 0 auto 14px; animation: spin .75s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .skel { height: 14px; border-radius: 8px; background: var(--surface-3); margin: 10px auto; max-width: 420px; }
+
+    @media (max-width: 1060px) {
+      .pane, .done-grid { grid-template-columns: minmax(0, 1fr); }
+      .aside { position: static; order: -1; }
+      .aside .radar { max-width: 330px; margin: 0 auto; }
+    }
+    @media (max-width: 860px) {
+      .wrap { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      .rail { position: static; padding: 15px 16px; border-radius: 18px; }
+      .route, .snap, .rail-meter { display: none; }
+      .rail-head { margin-bottom: 10px; }
+      .mobilebar { display: block; }
+      .mobilebar .meta { font-size: 13px; color: var(--panel-muted); display: flex; justify-content: space-between; margin-bottom: 7px; gap: 8px; }
+      .mobilebar .meta b { color: var(--panel-ink); }
+      .mobilebar .track { height: 6px; background: var(--panel-line); border-radius: 4px; overflow: hidden; }
+      .mobilebar .track i { display: block; height: 100%; background: var(--panel-accent); }
+      .saved { margin-top: 8px; min-height: 0; }
+      .card { padding: 22px 15px; border-radius: 18px; }
+      .card h2 { font-size: 25px; }
+      .levelhelp { grid-template-columns: minmax(0, 1fr); }
+      .sum > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+      .subj-card { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+      .bridge-arrow { display: none; }
+    }
+    @media (max-width: 520px) {
+      .seg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ranked li, .roles, .card-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <aside class="rail" aria-label="Onboarding navigation">
+      <div class="rail-head">
+        <div class="brand"><div class="brand-mark" aria-hidden="true">AM</div>AI Mentor</div>
+        <button type="button" class="theme-btn" id="themeBtn" aria-label="Toggle color theme">Theme: Auto</button>
+      </div>
+      <div class="rail-meter" id="railMeter"></div>
+      <ol class="route" id="route" aria-label="Onboarding steps"></ol>
+      <div class="mobilebar" id="mobilebar"></div>
+      <div class="snap" id="snap"></div>
+      <div class="saved" id="saved" aria-hidden="true"></div>
+      <details class="qa-box">
+        <summary><span>UI States &amp; QA (IF-01)</span><span>▾</span></summary>
+        <div class="qa-pills" role="group" aria-label="Simulate UI states">
+          <button type="button" data-uistate="success" aria-pressed="true">Success</button>
+          <button type="button" data-uistate="loading" aria-pressed="false">Loading</button>
+          <button type="button" data-uistate="empty" aria-pressed="false">Empty</button>
+          <button type="button" data-uistate="error" aria-pressed="false">Error</button>
+        </div>
+      </details>
+      <div class="sr-only" id="status" role="status" aria-live="assertive"></div>
+    </aside>
+    <main class="card" id="card"></main>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    var LEVELS = ["None", "Beginner", "Intermediate", "Advanced"];
+    // Skills and roles are loaded from GET /api/v1/roles when the page starts (FR-A03, FR-A04).
+    var SKILLS = {};
+    var SHORT = {};
+    var FOUNDATION_DEFS = [
+      { key: "python_basics", name: "Python basics" }, { key: "git_github", name: "Git and GitHub" },
+      { key: "sql", name: "SQL" }, { key: "linux_cli", name: "Linux CLI" },
+      { key: "rest_apis", name: "REST APIs" }, { key: "networking", name: "Networking" }
+    ];
+    var FOUNDATION = FOUNDATION_DEFS.map(function (d) { return d.key; });
+    var NAME_FIX = {
+      sql: "SQL", ci_cd: "CI/CD", rest_apis: "REST APIs", html_css: "HTML and CSS", nodejs: "Node.js",
+      git: "Git and GitHub", javascript: "JavaScript", react: "React", python: "Python", linux: "Linux CLI",
+      docker: "Docker", kubernetes: "Kubernetes", networking: "Networking", excel: "Excel",
+      data_structures: "Data structures", ml: "Machine learning"
+    };
+    var BLURBS = {
+      "devops-engineer": "Ship and run software reliably", "full-stack-web-development": "Build web apps end to end",
+      "backend-development": "APIs, data and services", "ai-and-ml": "Models, data and experiments",
+      "data-analyst": "Turn data into decisions", "cybersecurity": "Find and fix weaknesses",
+      "software-engineer": "Solid fundamentals, any stack"
+    };
+
+    var ROLES = [];
+
+    var QUALS = [
+      { label: "B.Tech / BE", sub: "Engineering undergrad" },
+      { label: "BCA", sub: "Computer applications" },
+      { label: "B.Sc (CS / IT)", sub: "Science undergraduate" },
+      { label: "MCA", sub: "Postgraduate computing" },
+      { label: "M.Tech / ME", sub: "Postgraduate engineering" },
+      { label: "Diploma", sub: "Polytechnic / technical" },
+      { label: "Other", sub: "Self-taught or other degree" }
+    ];
+    var YEARS = [
+      { label: "1st year", num: 1, sub: "Early explorer" },
+      { label: "2nd year", num: 2, sub: "Core foundations" },
+      { label: "3rd year", num: 3, sub: "Role specialization" },
+      { label: "4th year / final year", num: 4, sub: "Placement sprint" },
+      { label: "Graduated", num: 5, sub: "Job-ready focus" }
+    ];
+    var LANGS = [
+      { name: "C", cat: "Systems" }, { name: "C++", cat: "DSA" },
+      { name: "Java", cat: "OOP" }, { name: "Python", cat: "AI / Script" },
+      { name: "JavaScript", cat: "Web" }, { name: "TypeScript", cat: "Web" },
+      { name: "SQL", cat: "Data" }
+    ];
+    var TOOLS = [
+      { name: "Git", cat: "VCS" }, { name: "Linux", cat: "OS" },
+      { name: "Docker", cat: "Containers" }, { name: "React", cat: "Frontend" },
+      { name: "Node.js", cat: "Backend" }, { name: "HTML and CSS", cat: "UI" },
+      { name: "Postman", cat: "APIs" }
+    ];
+    var SUBJECTS = [
+      { name: "Computer Networks", desc: "OSI model, TCP/IP, routing & DNS", skill: "networking" },
+      { name: "Operating Systems", desc: "Processes, shells, permissions & memory", skill: "linux" },
+      { name: "Database Management Systems", desc: "Relational schemas, joins & transactions", skill: "sql" },
+      { name: "Programming", desc: "Control flow, functions & problem solving", skill: "python" },
+      { name: "Software Engineering", desc: "SDLC, modularity, testing & Git workflows", skill: "software_development" }
+    ];
+    var STEPS = [
+      { id: "about", label: "About you" },
+      { id: "tools", label: "Languages & tools" },
+      { id: "subjects", label: "College subjects", opt: "Optional" },
+      { id: "role", label: "Career role" },
+      { id: "skills", label: "Rate your skills" },
+      { id: "review", label: "Review" }
+    ];
+
+    var KEY = "aimentor-onboarding-draft-v3";
+    var THEME_KEY = "aimentor-theme";
+
+    var s = fresh();
+    var savedDraft = null;
+    var copied = false;
+    var uiState = "success";
+    var activeAxis = null;
+    var themePref = "auto";
+    var toolQuery = "";
+    var toolMsg = "";
+    var doneTab = "quizzes";
+    var savedTimer = null;
+    var mql = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+
+    function fresh() {
+      return {
+        step: 0, maxStep: 0, qualification: "", year: "", tools: [], matchedSkills: [],
+        subjects: [], role: "", ratings: {}, headStart: {}, manualRatings: {},
+        idemKey: "", submitted: false
+      };
+    }
+
+    function pl(n, one, many) { return n + " " + (n === 1 ? one : many); }
+
+    function makeIdempotencyKey() {
+      if (typeof crypto !== "undefined" && crypto.randomUUID) return "onb-" + crypto.randomUUID();
+      return "onb-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+    }
+
+    function resolveTheme(mode) {
+      if (mode === "dark" || mode === "light") return mode;
+      return mql && mql.matches ? "dark" : "light";
+    }
+
+    function applyTheme(mode, persist) {
+      themePref = mode;
+      document.documentElement.setAttribute("data-effective", resolveTheme(mode));
+      var btn = document.getElementById("themeBtn");
+      if (btn) btn.textContent = "Theme: " + mode.charAt(0).toUpperCase() + mode.slice(1);
+      if (persist) { try { localStorage.setItem(THEME_KEY, mode); } catch (e) {} }
+    }
+
+    if (mql && mql.addEventListener) {
+      mql.addEventListener("change", function () { if (themePref === "auto") applyTheme("auto", false); });
+    }
+
+    function load() {
+      try {
+        var t = localStorage.getItem(THEME_KEY);
+        if (t === "light" || t === "dark" || t === "auto") applyTheme(t, false);
+        else applyTheme("auto", false);
+      } catch (e) { applyTheme("auto", false); }
+      try {
+        var d = JSON.parse(localStorage.getItem(KEY) || "null");
+        if (d && typeof d === "object" && d.maxStep > 0 && !d.submitted) savedDraft = Object.assign(fresh(), d);
+      } catch (e) { savedDraft = null; }
+    }
+
+    function save() {
+      try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { return; }
+      var el = document.getElementById("saved");
+      if (el) {
+        el.textContent = "✓ Step progress saved";
+        clearTimeout(savedTimer);
+        savedTimer = setTimeout(function () { el.textContent = ""; }, 2400);
+      }
+    }
+
+    function clearDraft() {
+      savedDraft = null;
+      try { localStorage.removeItem(KEY); } catch (e) {}
+    }
+
+    function say(msg) {
+      var el = document.getElementById("status");
+      if (el) { el.textContent = ""; setTimeout(function () { el.textContent = msg; }, 30); }
+    }
+
+    function esc(t) {
+      return String(t).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+
+    function sanitizeTyped(text) {
+      return String(text || "").replace(/[\x00-\x1F\x7F]/g, " ").replace(/\s+/g, " ").trim().slice(0, 200);
+    }
+
+    function matchSkillKey(label) {
+      var low = label.toLowerCase();
+      var keys = Object.keys(SKILLS);
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        if (k === low || SKILLS[k].toLowerCase() === low || SHORT[k].toLowerCase() === low) return k;
+      }
+      return null;
+    }
+
+    function matchPresetTool(label) {
+      var low = label.toLowerCase();
+      var all = LANGS.concat(TOOLS);
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].name.toLowerCase() === low) return all[i].name;
+      }
+      return null;
+    }
+
+    function yearNum(label) {
+      var hit = YEARS.filter(function (y) { return y.label === label; })[0];
+      return hit ? hit.num : 1;
+    }
+
+    function role(id) { return ROLES.filter(function (r) { return r.id === id; })[0]; }
+
+    function skillList() {
+      if (s.role === "unsure") return FOUNDATION.map(function (k) { return { key: k }; });
+      var r = role(s.role);
+      if (!r) return [];
+      return Object.keys(r.skills).map(function (k) {
+        var sk = r.skills[k];
+        return { key: k, target: sk.target, imp: sk.imp, stage: sk.stage, prereq: sk.prereq };
+      });
+    }
+
+    function applyHeadStart() {
+      var keys = skillList().map(function (x) { return x.key; });
+      Object.keys(s.headStart).forEach(function (k) {
+        var stillTicked = SUBJECTS.some(function (sub) {
+          return sub.skill === k && s.subjects.indexOf(sub.name) > -1;
+        });
+        if (!stillTicked || keys.indexOf(k) < 0) {
+          if (!s.manualRatings[k]) delete s.ratings[k];
+          delete s.headStart[k];
+        }
+      });
+      SUBJECTS.forEach(function (sub) {
+        if (s.subjects.indexOf(sub.name) > -1 && keys.indexOf(sub.skill) > -1) {
+          s.headStart[sub.skill] = sub.name;
+          if (!s.manualRatings[sub.skill] && !s.ratings[sub.skill]) s.ratings[sub.skill] = 1;
+        }
+      });
+    }
+
+    function fitInfo(r) {
+      var num = 0, den = 0, have = [], partial = [], next = [];
+      Object.keys(r.skills).forEach(function (k) {
+        var sk = r.skills[k], lv = s.ratings[k] || 0;
+        num += sk.imp * Math.min(lv, sk.target);
+        den += sk.imp * sk.target;
+        if (lv >= sk.target) have.push(SHORT[k]);
+        else if (lv > 0) partial.push(SHORT[k]);
+        else next.push(SHORT[k]);
+      });
+      return { pct: den ? Math.round((num / den) * 100) : 0, have: have, partial: partial, next: next };
+    }
+
+    function ranked() {
+      return ROLES.map(function (r) { return { r: r, f: fitInfo(r) }; })
+        .sort(function (a, b) {
+          if (b.f.pct !== a.f.pct) return b.f.pct - a.f.pct;
+          return a.r.name.localeCompare(b.r.name);
+        });
+    }
+
+    function rated() { return skillList().filter(function (x) { return (s.ratings[x.key] || 0) > 0; }); }
+
+    function quizOrder() {
+      return rated().sort(function (a, b) {
+        var d = (b.imp || 0) - (a.imp || 0);
+        return d !== 0 ? d : a.key.localeCompare(b.key);
+      });
+    }
+
+    function meets() {
+      return skillList().filter(function (x) {
+        return x.target !== undefined && (s.ratings[x.key] || 0) >= x.target;
+      }).length;
+    }
+
+    function projectedPath() {
+      if (s.role === "unsure") {
+        return FOUNDATION.map(function (k) {
+          var curLv = s.ratings[k] || 0;
+          return {
+            key: k, gap: 0, stage: 1,
+            reason: SKILLS[k] + ": foundation skill for undecided learners (claimed " + LEVELS[curLv] + ")."
+          };
+        });
+      }
+      var r = role(s.role);
+      if (!r) return [];
+      var list = skillList(), gapMap = {}, proven = {};
+      list.forEach(function (x) {
+        var g = Math.max(0, x.target - (s.ratings[x.key] || 0));
+        gapMap[x.key] = g;
+        if (g === 0) proven[x.key] = true;
+      });
+      var remaining = list.filter(function (x) { return gapMap[x.key] > 0; });
+      var placed = {}, ordered = [];
+      while (remaining.length > 0) {
+        var ready = remaining.filter(function (x) {
+          return x.prereq.every(function (p) { return proven[p] || placed[p]; });
+        });
+        if (!ready.length) ready = remaining.slice();
+        ready.sort(function (a, b) {
+          if (b.imp !== a.imp) return b.imp - a.imp;
+          if (gapMap[b.key] !== gapMap[a.key]) return gapMap[b.key] - gapMap[a.key];
+          return a.key.localeCompare(b.key);
+        });
+        var pick = ready[0];
+        placed[pick.key] = true;
+        remaining = remaining.filter(function (x) { return x.key !== pick.key; });
+        var unlocks = list.filter(function (x) { return x.prereq.indexOf(pick.key) > -1; })
+          .map(function (x) { return SKILLS[x.key]; });
+        var curLv = s.ratings[pick.key] || 0;
+        var reason = SKILLS[pick.key] + ": needed for " + r.name + " at " + LEVELS[pick.target] +
+          "; claimed " + LEVELS[curLv] + " (gap " + gapMap[pick.key] + ")." +
+          (unlocks.length ? " Unlocks " + unlocks.join(", ") + "." : "");
+        ordered.push({ key: pick.key, gap: gapMap[pick.key], stage: pick.stage, reason: reason });
+      }
+      return ordered;
+    }
+
+    function toolAffinity() {
+      var pool = s.tools.concat((s.matchedSkills || []).map(function (k) { return SHORT[k] || SKILLS[k]; }));
+      if (!pool.length) return [];
+      return ROLES.map(function (r) {
+        var hits = r.matchTools.filter(function (t) {
+          return pool.some(function (p) { return p.toLowerCase() === t.toLowerCase(); });
+        });
+        return { role: r, hits: hits.length };
+      }).filter(function (x) { return x.hits > 0; })
+        .sort(function (a, b) { return b.hits - a.hits; })
+        .slice(0, 3);
+    }
+
+    function allLanguagesAndTools() {
+      var list = s.tools.slice();
+      (s.matchedSkills || []).forEach(function (k) {
+        if (list.indexOf(k) < 0) list.push(k);
+      });
+      return list;
+    }
+
+    function payload() {
+      var p = {
+        endpoint: "POST /api/v1/onboarding/form",
+        headers: { "Content-Type": "application/json", "Idempotency-Key": s.idemKey || makeIdempotencyKey() },
+        body: {
+          qualification: s.qualification,
+          yearOfStudy: yearNum(s.year),
+          targetRole: s.role === "unsure" ? "not_sure" : s.role,
+          languagesAndTools: allLanguagesAndTools(),
+          syllabusSubjects: s.subjects.slice(),
+          skillClaims: skillList().map(function (x) {
+            return { skillKey: x.key, claimedLevel: s.ratings[x.key] || 0 };
+          })
+        }
+      };
+      if (s.role === "unsure") {
+        p.roleSuggestPreview = {
+          endpoint: "POST /api/v1/roles/suggest",
+          suggestions: ranked().map(function (x) {
+            return { roleId: x.r.id, title: x.r.name, fitPercent: x.f.pct };
+          })
+        };
+      }
+      return p;
+    }
+
+    function radar() {
+      var axes = skillList(), n = axes.length;
+      if (n < 3) return "";
+      var W = 440, H = 340, cx = 220, cy = 170, R = 98;
+      function pt(lv, i, extra) {
+        var a = -Math.PI / 2 + i * 2 * Math.PI / n;
+        var r = (lv / 3) * R + (extra || 0);
+        return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+      }
+      function poly(fn) {
+        return axes.map(function (x, i) {
+          var p = pt(fn(x), i);
+          return p[0].toFixed(1) + "," + p[1].toFixed(1);
+        }).join(" ");
+      }
+      var altSummary = axes.map(function (x) {
+        return SHORT[x.key] + ": " + LEVELS[s.ratings[x.key] || 0] +
+          (x.target !== undefined ? " vs target " + LEVELS[x.target] : "");
+      }).join("; ");
+      var out = '<svg class="radar" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Live gap radar chart: ' + esc(altSummary) + '">';
+      [1, 2, 3].forEach(function (lv) {
+        out += '<polygon class="ring" points="' + poly(function () { return lv; }) + '"/>';
+        var lp = pt(lv, 0);
+        out += '<text class="lv" x="' + (lp[0] + 5).toFixed(1) + '" y="' + (lp[1] - 3).toFixed(1) + '">' + lv + '</text>';
+      });
+      axes.forEach(function (x, i) {
+        var p = pt(3, i);
+        out += '<line class="axis" x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '"/>';
+      });
+      if (s.role !== "unsure") out += '<polygon class="goal" points="' + poly(function (x) { return x.target; }) + '"/>';
+      out += '<polygon class="mine" points="' + poly(function (x) { return s.ratings[x.key] || 0; }) + '"/>';
+      axes.forEach(function (x, i) {
+        var p = pt(s.ratings[x.key] || 0, i);
+        var hi = activeAxis === x.key ? " hi" : "";
+        out += '<circle class="dot' + hi + '" r="' + (hi ? "5.5" : "3.5") + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '"/>';
+      });
+      axes.forEach(function (x, i) {
+        var p = pt(3, i, 18);
+        var c = Math.cos(-Math.PI / 2 + i * 2 * Math.PI / n);
+        var anchor = c > 0.28 ? "start" : c < -0.28 ? "end" : "middle";
+        var hi = activeAxis === x.key ? " hi" : "";
+        out += '<text class="' + hi + '" x="' + p[0].toFixed(1) + '" y="' + (p[1] + 4).toFixed(1) + '" text-anchor="' + anchor + '">' + esc(SHORT[x.key]) + '</text>';
+      });
+      return out + '</svg>';
+    }
+
+    function asideHTML() {
+      var m = meets(), tot = skillList().length, unsure = s.role === "unsure";
+      var qCount = rated().length, skipped = tot - qCount, estMins = qCount * 3;
+      return '<h3>Live Gap Radar</h3><div class="sub">' +
+        (unsure ? "Claimed levels across the six Foundation basics." : "Your claims vs. " + esc(role(s.role).name) + " targets.") +
+        '</div>' + radar() +
+        '<div class="legend"><span><i></i>You (claimed)</span>' + (unsure ? "" : '<span><i class="t"></i>Role target</span>') + '</div>' +
+        '<div class="stat-card">' +
+        '<div class="stat-row"><span>Skills rated &gt; None</span><b>' + qCount + ' / ' + tot + '</b></div>' +
+        (unsure ? "" : '<div class="stat-row"><span>Claimed at target</span><b>' + m + ' / ' + tot + '</b></div>') +
+        '<div class="stat-row"><span>Quiz queue</span><span class="pill-mini ' + (qCount ? 'good' : 'warn') + '">' + pl(qCount, 'quiz', 'quizzes') + '</span></div>' +
+        '<div class="stat-row"><span>Estimated quiz time</span><b>' + pl(estMins, 'minute', 'minutes') + '</b></div>' +
+        '<div class="stat-row"><span>Skipped (rated None)</span><b>' + pl(skipped, 'skill', 'skills') + '</b></div>' +
+        '</div>';
+    }
+
+    function renderRail() {
+      var pct = s.submitted ? 100 : Math.round(((s.step) / STEPS.length) * 100);
+      var circ = 2 * Math.PI * 18;
+      var offset = circ - (pct / 100) * circ;
+      document.getElementById("railMeter").innerHTML =
+        '<div class="ring-wrap"><svg viewBox="0 0 46 46" aria-hidden="true">' +
+        '<circle class="ring-bg" cx="23" cy="23" r="18"/><circle class="ring-fg" cx="23" cy="23" r="18" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + offset.toFixed(1) + '"/>' +
+        '</svg><div class="ring-pct">' + pct + '%</div></div>' +
+        '<div class="rail-meter-txt"><b>' + (s.submitted ? "Profile submitted" : "Step " + (s.step + 1) + " of " + STEPS.length) + '</b>' +
+        '<span>' + (s.submitted ? "Ready for verification quizzes" : esc(STEPS[s.step].label)) + '</span></div>';
+
+      var fillPct = s.submitted ? 100 : Math.round((s.step / (STEPS.length - 1)) * 84);
+      var routeHTML = '<div class="fill" style="height:' + fillPct + '%"></div>';
+      STEPS.forEach(function (st, i) {
+        var done = s.submitted || i < s.step || (i <= s.maxStep && i !== s.step);
+        var curr = !s.submitted && i === s.step;
+        var cls = curr ? "current" : (done ? "done" : "");
+        var dis = !s.submitted && i > s.maxStep ? " disabled" : "";
+        var curAttr = curr ? ' aria-current="step"' : "";
+        routeHTML += '<li class="' + cls + '"><button type="button" data-nav="' + i + '"' + dis + curAttr + '>' +
+          '<span class="st">' + (done && !curr ? "✓" : (i + 1)) + '</span>' +
+          '<span>' + esc(st.label) + (st.opt ? '<span class="opt">' + esc(st.opt) + '</span>' : '') + '</span>' +
+          '</button></li>';
+      });
+      document.getElementById("route").innerHTML = routeHTML;
+
+      document.getElementById("mobilebar").innerHTML =
+        '<div class="meta"><b>' + (s.submitted ? "Complete" : "Step " + (s.step + 1) + "/" + STEPS.length + ": " + esc(STEPS[s.step].label)) + '</b><span>' + pct + '%</span></div>' +
+        '<div class="track"><i style="width:' + pct + '%"></i></div>';
+
+      var rLabel = s.role === "unsure" ? "Not sure yet" : (s.role ? role(s.role).name : "—");
+      var toolCount = allLanguagesAndTools().length;
+      document.getElementById("snap").innerHTML =
+        '<h3>Your snapshot</h3>' +
+        '<div class="row"><span>Qualification</span><span>' + esc(s.qualification || "—") + '</span></div>' +
+        '<div class="row"><span>Year</span><span>' + esc(s.year || "—") + '</span></div>' +
+        '<div class="row"><span>Target role</span><span>' + esc(rLabel) + '</span></div>' +
+        '<div class="row"><span>Tools</span><span>' + (toolCount ? toolCount + " selected" : "—") + '</span></div>' +
+        '<div class="row"><span>Subjects</span><span>' + (s.subjects.length ? s.subjects.length + " ticked" : "—") + '</span></div>';
+    }
+
+    function renderResumeBanner() {
+      if (!savedDraft || s.submitted || s.step !== 0) return "";
+      var st = STEPS[Math.min(savedDraft.maxStep, STEPS.length - 1)];
+      return '<div class="banner" role="region" aria-label="Resume saved progress">' +
+        '<span>Saved onboarding draft found (<strong>Step ' + (savedDraft.maxStep + 1) + ': ' + esc(st.label) + '</strong>).</span>' +
+        '<div class="banner-actions">' +
+        '<button type="button" class="btn sm primary" id="resumeBtn">Resume draft</button>' +
+        '<button type="button" class="linkbtn" id="discardDraftBtn">Discard</button>' +
+        '</div></div>';
+    }
+
+    function stepHeader(kicker, title, lede, eta) {
+      return '<div class="step-top"><span class="kicker">' + esc(kicker) + '</span><span class="eta-pill">' + esc(eta) + '</span></div>' +
+        '<h2>' + esc(title) + '</h2><p class="lede">' + esc(lede) + '</p>';
+    }
+
+    function renderStep0() {
+      var quals = QUALS.map(function (q) {
+        var chk = s.qualification === q.label ? " checked" : "";
+        return '<label class="choice"><input type="radio" name="qual" value="' + esc(q.label) + '"' + chk + '>' +
+          '<span class="choice-card"><b>' + esc(q.label) + '</b><small>' + esc(q.sub) + '</small></span></label>';
+      }).join("");
+      var years = YEARS.map(function (y) {
+        var chk = s.year === y.label ? " checked" : "";
+        return '<label class="choice"><input type="radio" name="year" value="' + esc(y.label) + '"' + chk + '>' +
+          '<span class="choice-card"><b>' + esc(y.label) + '</b><small>' + esc(y.sub) + '</small></span></label>';
+      }).join("");
+      return renderResumeBanner() +
+        stepHeader("Step 1 of 6", "About you", "Tell us your current degree and study year so we tailor your baseline.", "~30 sec") +
+        '<div class="field" id="f-qual"><span class="lbl">Qualification *</span><div class="card-grid" role="radiogroup" aria-label="Qualification">' + quals + '</div><div class="err" id="err-qual">Please select your qualification to continue.</div></div>' +
+        '<div class="field" id="f-year"><span class="lbl">Year of study *</span><div class="card-grid" role="radiogroup" aria-label="Year of study">' + years + '</div><div class="err" id="err-year">Please select your year of study to continue.</div></div>' +
+        '<div class="nav"><span></span><button type="button" class="btn primary" id="nextBtn">Next: Languages &amp; tools →</button></div>';
+    }
+
+    function renderPresetGroups() {
+      var q = toolQuery.trim().toLowerCase();
+      function pillsFor(items) {
+        return items.filter(function (it) {
+          return !q || it.name.toLowerCase().indexOf(q) > -1 || it.cat.toLowerCase().indexOf(q) > -1;
+        }).map(function (it) {
+          var chk = s.tools.indexOf(it.name) > -1 ? " checked" : "";
+          return '<label><input type="checkbox" class="tool-cb" value="' + esc(it.name) + '"' + chk + '>' +
+            '<span>' + esc(it.name) + ' <em class="cat">' + esc(it.cat) + '</em></span></label>';
+        }).join("");
+      }
+      var lHTML = pillsFor(LANGS), tHTML = pillsFor(TOOLS);
+      var aff = toolAffinity();
+      var affHTML = aff.length
+        ? '<div class="affinity-box"><span>Tool affinity: <b>' + aff.map(function (a) { return esc(a.role.name) + " (" + a.hits + ")"; }).join(" · ") + '</b></span><span class="hint" style="margin:0">Live match</span></div>'
+        : "";
+      var chipsHTML = (s.matchedSkills && s.matchedSkills.length)
+        ? '<div class="chip-list">' + s.matchedSkills.map(function (k) {
+            return '<span class="chip-custom">' + esc(SKILLS[k]) + ' <em>' + esc(k) + '</em>' +
+              '<button type="button" data-rmskill="' + esc(k) + '" aria-label="Remove ' + esc(SKILLS[k]) + '">×</button></span>';
+          }).join("") + '</div>'
+        : "";
+      return affHTML +
+        '<div class="group"><div class="group-title">Programming languages</div><div class="pills multi">' + (lHTML || '<span class="hint">No matching languages.</span>') + '</div></div>' +
+        '<div class="group"><div class="group-title">Tools &amp; frameworks</div><div class="pills multi">' + (tHTML || '<span class="hint">No matching tools.</span>') + '</div></div>' +
+        '<div class="group"><div class="group-title">Add another known skill (matched to skill key)</div>' +
+        '<div class="addrow"><label for="typedTool" class="sr-only">Type a language, tool, or skill name</label>' +
+        '<input type="text" id="typedTool" maxlength="200" placeholder="e.g. Kubernetes, DSA, Testing, Cloud">' +
+        '<button type="button" class="btn" id="addToolBtn">Match &amp; add</button></div>' +
+        (toolMsg ? '<div class="hint" role="status">' + esc(toolMsg) + '</div>' : '<div class="hint">Typed text is cleaned (max 200 chars, no control chars), matched to a known skill key, and raw text is never sent.</div>') +
+        chipsHTML + '</div>';
+    }
+
+    function renderStep1() {
+      var total = LANGS.length + TOOLS.length;
+      return stepHeader("Step 2 of 6", "Languages & tools", "Pick any languages or tools you have used before. This helps surface role matches.", "~45 sec") +
+        '<div class="search-bar"><label for="toolSearch" class="sr-only">Filter languages and tools</label>' +
+        '<input type="search" id="toolSearch" value="' + esc(toolQuery) + '" placeholder="Filter languages or tools (e.g. Python, Web, OS)...">' +
+        '<span class="search-count">' + allLanguagesAndTools().length + ' selected / ' + pl(total, 'preset', 'presets') + '</span></div>' +
+        '<div id="presetGroups">' + renderPresetGroups() + '</div>' +
+        '<div class="nav"><button type="button" class="btn ghost" id="backBtn">← Back</button>' +
+        '<button type="button" class="btn primary" id="nextBtn">Next: College subjects →</button></div>';
+    }
+
+    function renderStep2() {
+      var list = SUBJECTS.map(function (sub) {
+        var chk = s.subjects.indexOf(sub.name) > -1 ? " checked" : "";
+        return '<label class="subj"><input type="checkbox" class="subj-cb" value="' + esc(sub.name) + '"' + chk + '>' +
+          '<span class="subj-card"><span class="subj-name"><b>' + esc(sub.name) + '</b><small>' + esc(sub.desc) + '</small></span>' +
+          '<span class="bridge-arrow" aria-hidden="true">→</span>' +
+          '<span class="tag">' + esc(SKILLS[sub.skill]) + ' · Beginner head start</span></span></label>';
+      }).join("");
+      return stepHeader("Step 3 of 6", "College subjects (Optional)", "Tick subjects you have already studied to get a Beginner starting point on mapped skills.", "~20 sec") +
+        '<div class="subjects" role="group" aria-label="College subjects">' + list + '</div>' +
+        '<p class="hint">A ticked subject sets a <strong>Beginner head start</strong>, not a verified level — a verification quiz still decides your verified level. Unticking removes it unless you adjust the rating yourself.</p>' +
+        '<div class="nav"><button type="button" class="btn ghost" id="backBtn">← Back</button>' +
+        '<div class="nav-right"><button type="button" class="btn" id="skipBtn">Skip optional step</button>' +
+        '<button type="button" class="btn primary" id="nextBtn">Next: Career role →</button></div></div>';
+    }
+
+    function renderRolePreview() {
+      if (!s.role) return "";
+      if (s.role === "unsure") {
+        return '<div class="rolepreview"><div class="rp-head"><strong>Not sure yet — Foundation path</strong><span>' + pl(FOUNDATION.length, 'core skill', 'core skills') + '</span></div>' +
+          '<p style="margin:0">You will rate the <strong>6 Foundation skills</strong> (' + FOUNDATION.map(function (k) { return esc(SHORT[k]); }).join(", ") + '). On the Review step, all 7 career roles will be ranked by your importance-weighted fit.</p></div>';
+      }
+      var r = role(s.role), byStage = { 1: [], 2: [], 3: [] };
+      Object.keys(r.skills).forEach(function (k) {
+        var sk = r.skills[k];
+        if (!byStage[sk.stage]) byStage[sk.stage] = [];
+        byStage[sk.stage].push({ key: k, sk: sk });
+      });
+      var cols = [1, 2, 3, 4].filter(function (st) { return byStage[st] && byStage[st].length; }).map(function (st) {
+        var items = byStage[st].map(function (it) {
+          var bars = [1, 2, 3].map(function (n) { return '<i class="' + (n <= it.sk.target ? 'on' : '') + '"></i>'; }).join("");
+          return '<div class="stage-item"><span>' + esc(SKILLS[it.key]) + '</span><span class="lv-bars" title="Target: ' + LEVELS[it.sk.target] + '">' + bars + '</span></div>';
+        }).join("");
+        return '<div class="stage-col"><div class="stage-lbl">Stage ' + st + '</div>' + items + '</div>';
+      }).join("");
+      var prereqs = Object.keys(r.skills).filter(function (k) { return r.skills[k].prereq.length; }).map(function (k) {
+        return esc(SHORT[k]) + " needs " + r.skills[k].prereq.map(function (p) { return esc(SHORT[p]); }).join(" + ");
+      });
+      var skCount = Object.keys(r.skills).length;
+      return '<div class="rolepreview"><div class="rp-head"><strong>' + esc(r.name) + ' blueprint</strong><span>' + pl(skCount, 'target skill', 'target skills') + '</span></div>' +
+        '<div class="stages-grid">' + cols + '</div>' +
+        (prereqs.length ? '<div class="prereq-strip"><strong>Prerequisites:</strong> ' + prereqs.join(" · ") + '</div>' : '') + '</div>';
+    }
+
+    function renderStep3() {
+      var cards = ROLES.map(function (r) {
+        var chk = s.role === r.id ? " checked" : "";
+        var pool = s.tools.concat((s.matchedSkills || []).map(function (k) { return SHORT[k] || SKILLS[k]; }));
+        var hits = r.matchTools.filter(function (t) { return pool.some(function (p) { return p.toLowerCase() === t.toLowerCase(); }); }).length;
+        var skCount = Object.keys(r.skills).length;
+        return '<label class="role"><input type="radio" name="role" value="' + r.id + '"' + chk + '>' +
+          '<div><div class="role-top"><span class="mono">' + r.mono + '</span>' +
+          (hits ? '<span class="overlap">' + pl(hits, 'tool match', 'tool matches') + '</span>' : '') + '</div>' +
+          '<b>' + esc(r.name) + '</b><small>' + esc(r.blurb) + '</small>' +
+          '<span class="count">' + pl(skCount, 'target skill', 'target skills') + '</span></div></label>';
+      }).join("");
+      var uChk = s.role === "unsure" ? " checked" : "";
+      cards += '<label class="role unsure"><input type="radio" name="role" value="unsure"' + uChk + '>' +
+        '<div><div class="role-top"><span class="mono">?</span></div>' +
+        '<b>Not sure yet</b><small>Rate 6 foundation skills and see all 7 roles ranked by fit</small>' +
+        '<span class="count">' + pl(FOUNDATION.length, 'foundation skill', 'foundation skills') + '</span></div></label>';
+
+      return stepHeader("Step 4 of 6", "Career role", "Choose the role you are aiming for, or pick \"Not sure yet\" to compare role fits.", "~30 sec") +
+        '<div class="field" id="f-role"><div class="roles" role="radiogroup" aria-label="Target career role">' + cards + '</div>' +
+        '<div class="err" id="err-role">Please select a career role or "Not sure yet" to continue.</div></div>' +
+        '<div id="rolePreview">' + renderRolePreview() + '</div>' +
+        '<div class="nav"><button type="button" class="btn ghost" id="backBtn">← Back</button>' +
+        '<button type="button" class="btn primary" id="nextBtn">Next: Rate your skills →</button></div>';
+    }
+
+    function skillCardHTML(x) {
+      var lv = s.ratings[x.key] || 0;
+      var hs = s.headStart[x.key];
+      var target = x.target;
+      var gapBadge = "";
+      if (target !== undefined) {
+        var gap = Math.max(0, target - lv);
+        gapBadge = gap === 0
+          ? '<span class="badge-gap proven">Meets target (' + LEVELS[target] + ')</span>'
+          : '<span class="badge-gap open">Gap ' + gap + ' · Target ' + LEVELS[target] + '</span>';
+      }
+      var segs = LEVELS.map(function (name, idx) {
+        var chk = lv === idx ? " checked" : "";
+        var tgt = target === idx ? '<small class="tgt-mark">Target</small>' : "";
+        return '<label><input type="radio" class="skill-rb" name="sk-' + x.key + '" data-skill="' + x.key + '" value="' + idx + '"' + chk + '>' +
+          '<span>' + name + tgt + '</span></label>';
+      }).join("");
+      var pct = target ? Math.min(100, Math.round((lv / target) * 100)) : Math.round((lv / 3) * 100);
+      var doneCls = target !== undefined && lv >= target ? " done" : "";
+      return '<fieldset class="skill" id="card-' + x.key + '" data-skill="' + x.key + '" data-lv="' + lv + '">' +
+        '<legend class="sr-only">' + esc(SKILLS[x.key]) + '</legend>' +
+        '<div class="skill-top"><b>' + esc(SKILLS[x.key]) + '</b><div class="skill-badges">' +
+        (hs ? '<span class="badge-hs">Head start: ' + esc(hs) + ' (unverified)</span>' : '') + gapBadge +
+        '</div></div>' +
+        '<div class="seg" role="radiogroup" aria-label="' + esc(SKILLS[x.key]) + ' level">' + segs + '</div>' +
+        '<div class="gap-meter"><div class="gap-track"><div class="gap-fill' + doneCls + '" style="width:' + pct + '%"></div></div>' +
+        '<span>' + (lv === 0 ? "Skipped in quizzes" : "3-minute quiz") + '</span></div>' +
+        '</fieldset>';
+    }
+
+    function renderStep4() {
+      applyHeadStart();
+      var list = skillList();
+      list.forEach(function (x) { if (s.ratings[x.key] === undefined) s.ratings[x.key] = 0; });
+      var unsure = s.role === "unsure";
+      var cards = list.map(skillCardHTML).join("");
+      return stepHeader("Step 5 of 6", "Rate your skills", unsure ? "Rate your comfort in the 6 Foundation skills. Skills left at None are skipped in quizzes." : "Claim your current level for each role skill. Skills at None are not quizzed.", "~1 min") +
+        '<div class="pane"><div>' +
+        '<div class="levelhelp"><div><b>0 · None:</b> No experience (no quiz)</div><div><b>1 · Beginner:</b> Know basics / syntax</div><div><b>2 · Intermediate:</b> Built projects with it</div><div><b>3 · Advanced:</b> Confident &amp; production-ready</div></div>' +
+        '<div class="skills">' + cards + '</div></div>' +
+        '<aside class="aside" id="asideBox">' + asideHTML() + '</aside></div>' +
+        '<div class="nav"><button type="button" class="btn ghost" id="backBtn">← Back</button>' +
+        '<button type="button" class="btn primary" id="nextBtn">Next: Review →</button></div>';
+    }
+
+    function renderUnsureRanking() {
+      if (s.role !== "unsure") return "";
+      var list = ranked();
+      var topPct = list[0].f.pct;
+      var items = list.map(function (it, idx) {
+        var isBest = idx === 0 || (topPct > 0 && it.f.pct === topPct);
+        var meta = [];
+        if (it.f.have.length) meta.push("Meets target: " + it.f.have.join(", "));
+        if (it.f.partial.length) meta.push("Partial: " + it.f.partial.join(", "));
+        if (it.f.next.length) meta.push("To learn: " + it.f.next.join(", "));
+        return '<li class="' + (isBest ? "best" : "") + '">' +
+          '<div><strong>' + esc(it.r.name) + '</strong>' + (isBest ? '<span class="best-badge">Best fit</span>' : '') +
+          '<div class="meta">' + esc(meta.join(" · ")) + '</div></div>' +
+          '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+          '<span class="pct">' + it.f.pct + '%</span>' +
+          '<button type="button" class="btn sm" data-pickrole="' + it.r.id + '">Choose role</button></div>' +
+          '<div class="bar"><i style="width:' + it.f.pct + '%"></i></div></li>';
+      }).join("");
+      return '<div class="field"><span class="lbl">Role fit ranking (importance-weighted share of targets met)</span>' +
+        '<p class="hint" style="margin-top:0;margin-bottom:4px">Based on your claimed levels. The final fit uses your verified levels after the quizzes.</p>' +
+        '<p class="hint" style="margin-top:0">Pick a role now to rate its full skill set, or submit as "Not sure yet" and decide later.</p>' +
+        '<ul class="ranked">' + items + '</ul></div>';
+    }
+
+    function renderStep5() {
+      if (!s.idemKey) s.idemKey = makeIdempotencyKey();
+      var q = quizOrder(), estMins = q.length * 3, skipped = skillList().length - q.length;
+      var path = projectedPath();
+      var rLabel = s.role === "unsure" ? "Not sure yet (Foundation path)" : role(s.role).name;
+      var toolsList = allLanguagesAndTools();
+      var claimsTxt = skillList().map(function (x) {
+        return esc(SHORT[x.key]) + ": " + LEVELS[s.ratings[x.key] || 0];
+      }).join(" · ");
+
+      var pathHTML = path.length
+        ? '<ol class="plan">' + path.map(function (it) {
+            return '<li><div class="meta-col"><b>' + esc(SKILLS[it.key]) + '</b><span class="reason">' + esc(it.reason) + '</span></div>' +
+              (it.gap ? '<span class="lv">Gap ' + it.gap + '</span>' : '<span class="lv">Foundation</span>') + '</li>';
+          }).join("") + '</ol>'
+        : '<div class="warnnote">All target levels are already claimed! Quizzes will verify your levels.</div>';
+
+      return stepHeader("Step 6 of 6", "Review & submit", "Confirm your profile, preview your verification quiz queue and projected learning path, then submit.", "~30 sec") +
+        '<div class="pane"><div>' +
+        '<dl class="sum">' +
+        '<div><dt>About you</dt><dd>' + esc(s.qualification) + ' · ' + esc(s.year) + ' <button type="button" class="editbtn" data-edit="0">Edit</button></dd></div>' +
+        '<div><dt>Languages &amp; tools</dt><dd>' + (toolsList.length ? esc(toolsList.join(", ")) : "None selected") + ' <button type="button" class="editbtn" data-edit="1">Edit</button></dd></div>' +
+        '<div><dt>College subjects</dt><dd>' + (s.subjects.length ? esc(s.subjects.join(", ")) : "Skipped") + ' <button type="button" class="editbtn" data-edit="2">Edit</button></dd></div>' +
+        '<div><dt>Target role</dt><dd>' + esc(rLabel) + ' <button type="button" class="editbtn" data-edit="3">Edit</button></dd></div>' +
+        '<div><dt>Skill claims</dt><dd>' + claimsTxt + ' <button type="button" class="editbtn" data-edit="4">Edit</button></dd></div>' +
+        '</dl>' +
+        renderUnsureRanking() +
+        '<div class="quiz-rules">' +
+        '<div class="rule-tile"><b>' + pl(q.length, 'quiz', 'quizzes') + ' queued</b><span>3 minutes each (~' + pl(estMins, 'minute', 'minutes') + ' total)</span></div>' +
+        '<div class="rule-tile"><b>' + pl(skipped, 'skill', 'skills') + ' skipped</b><span>' + (skipped === 1 ? 'Skill rated None is not quizzed' : 'Skills rated None are not quizzed') + '</span></div>' +
+        '<div class="rule-tile"><b>' + pl(path.length, 'path item', 'path items') + ' (preview)</b><span>Server decides final path after quizzes</span></div>' +
+        '</div>' +
+        '<div class="field"><span class="lbl">Projected path preview (prerequisites first, then importance, gap, key)</span>' +
+        '<p class="hint" style="margin-top:0">Preview only — final gaps and path are computed by the server after your verification quizzes.</p>' +
+        pathHTML + '</div>' +
+        '<details><summary style="cursor:pointer;font-weight:700;margin-bottom:8px">JSON payload preview (POST /api/v1/onboarding/form)</summary>' +
+        '<pre id="jsonOut">' + esc(JSON.stringify(payload(), null, 2)) + '</pre></details>' +
+        '</div><aside class="aside">' + asideHTML() + '</aside></div>' +
+        '<div class="nav"><button type="button" class="btn ghost" id="backBtn">← Back</button>' +
+        '<button type="button" class="btn primary" id="submitBtn">Submit onboarding ✓</button></div>';
+    }
+
+    function renderDone() {
+      activeAxis = null;
+      var q = quizOrder(), estMins = q.length * 3, skipped = skillList().length - q.length;
+      var path = projectedPath();
+      var rLabel = s.role === "unsure" ? "Not sure yet (Foundation path)" : role(s.role).name;
+
+      var quizzesPanel = q.length
+        ? '<p class="hint" style="margin-top:0">Ordered by importance, then skill key. Estimated 3 minutes per quiz (' + pl(estMins, 'minute', 'minutes') + ' total). ' + pl(skipped, 'skill', 'skills') + ' rated None ' + (skipped === 1 ? 'is' : 'are') + ' skipped.</p>' +
+          '<ol class="plan">' + q.map(function (it) {
+            return '<li><div class="meta-col"><b>' + esc(SKILLS[it.key]) + '</b>' +
+              '<span class="reason">Claimed: ' + LEVELS[s.ratings[it.key]] + (s.headStart[it.key] ? ' · Head start (' + esc(s.headStart[it.key]) + ', unverified)' : '') + '</span></div>' +
+              '<span class="lv">~3 minutes</span></li>';
+          }).join("") + '</ol>'
+        : '<div class="warnnote">No quizzes queued because every skill was rated None. Use "Start over" or edit if you want to claim skills.</div>';
+
+      var pathPanel = '<p class="hint" style="margin-top:0"><strong>Preview only:</strong> final gaps and learning path are decided by the server after your verification quizzes.</p>' +
+        (path.length
+          ? '<ol class="plan">' + path.map(function (it) {
+              return '<li><div class="meta-col"><b>' + esc(SKILLS[it.key]) + '</b><span class="reason">' + esc(it.reason) + '</span></div>' +
+                (it.gap ? '<span class="lv">Gap ' + it.gap + '</span>' : '<span class="lv">Foundation</span>') + '</li>';
+            }).join("") + '</ol>'
+          : '<div class="warnnote">No projected gaps based on your claimed levels. Verification quizzes will confirm readiness.</div>');
+
+      return '<div class="hero-done"><div class="done-mark" aria-hidden="true">✓</div>' +
+        '<div><h2 style="font-size:26px;margin-bottom:4px">Onboarding complete</h2>' +
+        '<p style="margin:0;color:var(--muted)">Profile prepared for <strong>' + esc(s.qualification) + '</strong> (' + esc(s.year) + ') · Target: <strong>' + esc(rLabel) + '</strong>.</p></div></div>' +
+        '<div class="done-grid"><div>' +
+        '<div class="tabs" role="tablist" aria-label="Next steps">' +
+        '<button type="button" class="tab-btn" role="tab" id="tab-quizzes" aria-selected="' + (doneTab === "quizzes") + '" data-tab="quizzes">Quizzes coming next (' + q.length + ')</button>' +
+        '<button type="button" class="tab-btn" role="tab" id="tab-path" aria-selected="' + (doneTab === "path") + '" data-tab="path">Projected path (preview)</button>' +
+        '</div>' +
+        '<div role="tabpanel" aria-labelledby="tab-' + doneTab + '">' + (doneTab === "quizzes" ? quizzesPanel : pathPanel) + '</div>' +
+        '<details style="margin-top:20px"><summary style="cursor:pointer;font-weight:700">Submitted payload JSON</summary>' +
+        '<pre id="jsonOut">' + esc(JSON.stringify(payload(), null, 2)) + '</pre></details>' +
+        '<div class="tools"><button type="button" class="btn" id="copyBtn">Copy JSON</button>' +
+        '<button type="button" class="btn primary" id="startOverBtn">Start over</button>' +
+        (copied ? '<span class="toast" role="status">✓ Copied to clipboard</span>' : '') + '</div>' +
+        '</div><aside class="aside">' + asideHTML() + '</aside></div>';
+    }
+
+    function renderUIState() {
+      if (uiState === "loading") {
+        return '<div class="state-box" role="status" aria-live="polite"><div class="spinner" aria-hidden="true"></div>' +
+          '<h2>Loading onboarding studio…</h2><p class="hint">Fetching role blueprints and saved draft state.</p>' +
+          '<div class="skel"></div><div class="skel" style="max-width:300px"></div></div>';
+      }
+      if (uiState === "empty") {
+        return '<div class="state-box"><h2>No onboarding data yet</h2>' +
+          '<p class="lede" style="margin:10px auto 20px">Your learner profile has not been started. Begin the 6-step onboarding to map your skills.</p>' +
+          '<button type="button" class="btn primary" id="retryStateBtn">Start onboarding</button></div>';
+      }
+      return '<div class="state-box error" role="alert"><h2>Could not load onboarding workspace</h2>' +
+        '<p class="lede" style="margin:10px auto 20px">A simulated connection error occurred (IF-01 Error state).</p>' +
+        '<button type="button" class="btn primary" id="retryStateBtn">Retry</button></div>';
+    }
+
+    function render(announce) {
+      renderRail();
+      var card = document.getElementById("card");
+      if (uiState !== "success") {
+        card.innerHTML = renderUIState();
+        if (announce) say("Displayed " + uiState + " state.");
+        return;
+      }
+      if (s.submitted) {
+        activeAxis = null;
+        card.innerHTML = renderDone();
+        if (announce) say("Onboarding submitted. Showing quizzes coming next and projected path preview.");
+        return;
+      }
+      var fns = [renderStep0, renderStep1, renderStep2, renderStep3, renderStep4, renderStep5];
+      card.innerHTML = fns[s.step]();
+      if (announce) say("Step " + (s.step + 1) + " of " + STEPS.length + ": " + STEPS[s.step].label);
+    }
+
+    function go(stepIdx) {
+      activeAxis = null;
+      s.step = Math.max(0, Math.min(STEPS.length - 1, stepIdx));
+      if (s.step > s.maxStep) s.maxStep = s.step;
+      save();
+      render(true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function validateStep() {
+      if (s.step === 0) {
+        var ok = true;
+        var fq = document.getElementById("f-qual"), fy = document.getElementById("f-year");
+        if (!s.qualification) { fq.classList.add("invalid"); ok = false; } else fq.classList.remove("invalid");
+        if (!s.year) { fy.classList.add("invalid"); ok = false; } else fy.classList.remove("invalid");
+        if (!ok) { say("Please select both qualification and year of study."); return false; }
+      }
+      if (s.step === 3) {
+        var fr = document.getElementById("f-role");
+        if (!s.role) {
+          fr.classList.add("invalid");
+          say("Please select a career role or Not sure yet.");
+          return false;
+        }
+        fr.classList.remove("invalid");
+      }
+      return true;
+    }
+
+    function handleTypedAdd() {
+      var inp = document.getElementById("typedTool");
+      if (!inp) return;
+      var cleaned = sanitizeTyped(inp.value);
+      if (!cleaned) {
+        toolMsg = "Type a language, tool, or skill name first.";
+        document.getElementById("presetGroups").innerHTML = renderPresetGroups();
+        return;
+      }
+      var preset = matchPresetTool(cleaned);
+      if (preset) {
+        if (s.tools.indexOf(preset) < 0) s.tools.push(preset);
+        toolMsg = 'Matched preset "' + preset + '".';
+        save();
+        renderRail();
+        document.getElementById("presetGroups").innerHTML = renderPresetGroups();
+        say(toolMsg);
+        return;
+      }
+      var skKey = matchSkillKey(cleaned);
+      if (skKey) {
+        if (!s.matchedSkills) s.matchedSkills = [];
+        if (s.matchedSkills.indexOf(skKey) < 0) s.matchedSkills.push(skKey);
+        toolMsg = 'Matched to known skill key "' + skKey + '" (' + SKILLS[skKey] + '). Raw typed text is not stored or sent.';
+        save();
+        renderRail();
+        document.getElementById("presetGroups").innerHTML = renderPresetGroups();
+        say(toolMsg);
+        return;
+      }
+      toolMsg = "No known skill key matched. Try e.g. Python, Docker, Kubernetes, DSA, Testing, ML, Cloud.";
+      document.getElementById("presetGroups").innerHTML = renderPresetGroups();
+      say(toolMsg);
+    }
+
+    function updateStep4InPlace(key, newLv) {
+      s.ratings[key] = newLv;
+      s.manualRatings[key] = true;
+      save();
+      renderRail();
+      var cardEl = document.getElementById("card-" + key);
+      if (cardEl) {
+        cardEl.setAttribute("data-lv", newLv);
+        var listItem = skillList().filter(function (x) { return x.key === key; })[0];
+        if (listItem) {
+          var badge = cardEl.querySelector(".badge-gap");
+          if (badge && listItem.target !== undefined) {
+            var gap = Math.max(0, listItem.target - newLv);
+            badge.className = "badge-gap " + (gap === 0 ? "proven" : "open");
+            badge.textContent = gap === 0 ? "Meets target (" + LEVELS[listItem.target] + ")" : "Gap " + gap + " · Target " + LEVELS[listItem.target];
+          }
+          var fill = cardEl.querySelector(".gap-fill");
+          if (fill) {
+            var pct = listItem.target ? Math.min(100, Math.round((newLv / listItem.target) * 100)) : Math.round((newLv / 3) * 100);
+            fill.style.width = pct + "%";
+            fill.className = "gap-fill" + (listItem.target !== undefined && newLv >= listItem.target ? " done" : "");
+          }
+          var meterTxt = cardEl.querySelector(".gap-meter span");
+          if (meterTxt) meterTxt.textContent = newLv === 0 ? "Skipped in quizzes" : "3-minute quiz";
+        }
+      }
+      var aside = document.getElementById("asideBox");
+      if (aside) aside.innerHTML = asideHTML();
+    }
+
+    document.getElementById("themeBtn").addEventListener("click", function () {
+      var order = ["auto", "light", "dark"];
+      var next = order[(order.indexOf(themePref) + 1) % order.length];
+      applyTheme(next, true);
+    });
+
+    document.querySelectorAll("[data-uistate]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        uiState = btn.getAttribute("data-uistate");
+        document.querySelectorAll("[data-uistate]").forEach(function (b) {
+          b.setAttribute("aria-pressed", String(b === btn));
+        });
+        render(true);
+      });
+    });
+
+    document.getElementById("route").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-nav]");
+      if (!btn || btn.disabled) return;
+      var idx = Number(btn.getAttribute("data-nav"));
+      if (s.submitted) s.submitted = false;
+      go(idx);
+    });
+
+    var cardEl = document.getElementById("card");
+    cardEl.addEventListener("change", function (e) {
+      var t = e.target;
+      if (t.name === "qual") {
+        s.qualification = t.value;
+        var fq = document.getElementById("f-qual");
+        if (fq) fq.classList.remove("invalid");
+        save(); renderRail();
+      } else if (t.name === "year") {
+        s.year = t.value;
+        var fy = document.getElementById("f-year");
+        if (fy) fy.classList.remove("invalid");
+        save(); renderRail();
+      } else if (t.classList.contains("tool-cb")) {
+        var idx = s.tools.indexOf(t.value);
+        if (t.checked && idx < 0) s.tools.push(t.value);
+        if (!t.checked && idx > -1) s.tools.splice(idx, 1);
+        save(); renderRail();
+        var pg = document.getElementById("presetGroups");
+        if (pg) pg.innerHTML = renderPresetGroups();
+      } else if (t.classList.contains("subj-cb")) {
+        var si = s.subjects.indexOf(t.value);
+        if (t.checked && si < 0) s.subjects.push(t.value);
+        if (!t.checked && si > -1) s.subjects.splice(si, 1);
+        applyHeadStart();
+        save(); renderRail();
+      } else if (t.name === "role") {
+        s.role = t.value;
+        applyHeadStart();
+        var fr = document.getElementById("f-role");
+        if (fr) fr.classList.remove("invalid");
+        var rp = document.getElementById("rolePreview");
+        if (rp) rp.innerHTML = renderRolePreview();
+        save(); renderRail();
+      } else if (t.classList.contains("skill-rb")) {
+        var sk = t.getAttribute("data-skill");
+        activeAxis = sk;
+        updateStep4InPlace(sk, Number(t.value));
+      }
+    });
+
+    cardEl.addEventListener("input", function (e) {
+      if (e.target.id === "toolSearch") {
+        toolQuery = e.target.value;
+        var pg = document.getElementById("presetGroups");
+        if (pg) pg.innerHTML = renderPresetGroups();
+      }
+    });
+
+    cardEl.addEventListener("focusin", function (e) {
+      var fs = e.target.closest(".skill");
+      if (fs && s.step === 4 && !s.submitted) {
+        var k = fs.getAttribute("data-skill");
+        if (activeAxis !== k) {
+          activeAxis = k;
+          var aside = document.getElementById("asideBox");
+          if (aside) aside.innerHTML = asideHTML();
+        }
+      }
+    });
+
+    cardEl.addEventListener("keydown", function (e) {
+      if (e.target.id === "typedTool" && e.key === "Enter") {
+        e.preventDefault();
+        handleTypedAdd();
+      }
+    });
+
+    cardEl.addEventListener("click", function (e) {
+      var t = e.target;
+      if (t.id === "resumeBtn" && savedDraft) {
+        activeAxis = null;
+        s = savedDraft;
+        savedDraft = null;
+        s.step = Math.min(s.maxStep, STEPS.length - 1);
+        render(true);
+        return;
+      }
+      if (t.id === "discardDraftBtn") {
+        activeAxis = null;
+        clearDraft();
+        s = fresh();
+        render(true);
+        return;
+      }
+      if (t.id === "retryStateBtn") {
+        uiState = "success";
+        document.querySelectorAll("[data-uistate]").forEach(function (b) {
+          b.setAttribute("aria-pressed", String(b.getAttribute("data-uistate") === "success"));
+        });
+        render(true);
+        return;
+      }
+      if (t.id === "addToolBtn") { handleTypedAdd(); return; }
+      var rm = t.closest("[data-rmskill]");
+      if (rm) {
+        var rk = rm.getAttribute("data-rmskill");
+        s.matchedSkills = (s.matchedSkills || []).filter(function (k) { return k !== rk; });
+        save(); renderRail();
+        var pg = document.getElementById("presetGroups");
+        if (pg) pg.innerHTML = renderPresetGroups();
+        return;
+      }
+      if (t.id === "backBtn") { go(s.step - 1); return; }
+      if (t.id === "skipBtn") { go(s.step + 1); return; }
+      if (t.id === "nextBtn") {
+        if (!validateStep()) return;
+        if (s.step === 4) {
+          skillList().forEach(function (x) {
+            if (s.ratings[x.key] === undefined) s.ratings[x.key] = 0;
+          });
+        }
+        go(s.step + 1);
+        return;
+      }
+      var editBtn = t.closest("[data-edit]");
+      if (editBtn) { go(Number(editBtn.getAttribute("data-edit"))); return; }
+      var pickBtn = t.closest("[data-pickrole]");
+      if (pickBtn) {
+        s.role = pickBtn.getAttribute("data-pickrole");
+        applyHeadStart();
+        go(4);
+        say("Switched target role to " + role(s.role).name + ". Review and rate role skills.");
+        return;
+      }
+      if (t.id === "submitBtn") {
+        activeAxis = null;
+        s.idemKey = makeIdempotencyKey();
+        var p = payload();
+        var apiHeaders = Object.assign({}, p.headers, {
+          Authorization: "Bearer " + authToken()
+        });
+        var apiUrl = "/api/v1/onboarding/form";
+        var finish = function () {
+          t.disabled = false;
+          s.submitted = true;
+          doneTab = "quizzes";
+          copied = false;
+          save();
+          render(true);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+        var fail = function (msg) {
+          t.disabled = false;
+          say(msg || "Could not save. Please try again.");
+        };
+        t.disabled = true;
+        fetch(apiUrl, { method: "POST", headers: apiHeaders, body: JSON.stringify(p.body) })
+          .then(function (r) {
+            if (r.status === 409) {
+              return fetch(apiUrl, { method: "PUT", headers: apiHeaders, body: JSON.stringify(p.body) });
+            }
+            return r;
+          })
+          .then(function (r) {
+            if (r.ok) return finish();
+            return r.json().then(function (b) { fail(b && b.error && b.error.message); });
+          })
+          .catch(function () { fail("Network error. Please try again."); });
+        return;
+      }
+      var tabBtn = t.closest("[data-tab]");
+      if (tabBtn) {
+        doneTab = tabBtn.getAttribute("data-tab");
+        render(false);
+        return;
+      }
+      if (t.id === "copyBtn") {
+        var txt = JSON.stringify(payload(), null, 2);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function () { copied = true; render(false); }, function () {});
+        }
+        return;
+      }
+      if (t.id === "startOverBtn") {
+        clearDraft();
+        s = fresh();
+        copied = false;
+        toolQuery = "";
+        toolMsg = "";
+        activeAxis = null;
+        render(true);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    var TOKEN_KEY = "ai-mentor.token";
+    function authToken() { try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; } }
+
+    function prettyName(key) {
+      if (NAME_FIX[key]) return NAME_FIX[key];
+      var t = key.replace(/_/g, " ");
+      return t.charAt(0).toUpperCase() + t.slice(1);
+    }
+
+    function initials(name) {
+      var parts = name.split(/\s+/).filter(function (w) { return /^[A-Za-z]/.test(w) && w.toLowerCase() !== "and"; });
+      return (parts.length > 1 ? parts[0].charAt(0) + parts[1].charAt(0) : name.slice(0, 2)).toUpperCase();
+    }
+
+    function addSkillName(key, name) {
+      SKILLS[key] = name || SKILLS[key] || prettyName(key);
+      SHORT[key] = SKILLS[key];
+    }
+
+    function loadCatalog() {
+      FOUNDATION_DEFS.forEach(function (d) { addSkillName(d.key, d.name); });
+      return fetch("/api/v1/roles", { headers: { Authorization: "Bearer " + authToken() } })
+        .then(function (r) { if (!r.ok) throw new Error("roles " + r.status); return r.json(); })
+        .then(function (body) {
+          ROLES.length = 0;
+          (body.roles || []).forEach(function (r) {
+            var skills = {};
+            r.skills.forEach(function (k) {
+              addSkillName(k.skillKey);
+              skills[k.skillKey] = { target: k.targetLevel, imp: k.importance, stage: k.stage, prereq: k.prerequisites || [] };
+            });
+            ROLES.push({
+              id: r.roleId, name: r.roleName, mono: initials(r.roleName),
+              blurb: BLURBS[r.roleId] || r.description || "",
+              matchTools: Object.keys(skills).map(function (k) { return SHORT[k]; }),
+              skills: skills
+            });
+          });
+          if (!ROLES.length) throw new Error("no roles");
+        });
+    }
+
+    function startApp() {
+      load();
+      render(false);
+    }
+
+    loadCatalog().then(startApp, function () {
+      load();
+      var card = document.getElementById("card");
+      if (card) {
+        card.innerHTML = '<div class="head"><h1>We could not load the form</h1><p>Please check that you are signed in, then refresh the page.</p></div>';
+      }
+    });
+  })();
+  </script>
+</body>
+</html>

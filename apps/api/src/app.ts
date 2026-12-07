@@ -4,10 +4,13 @@ import helmet from "helmet";
 import { getFlags } from "./config/flags";
 import { notFound } from "./errors";
 import { adminRouter } from "./modules/admin/admin.routes";
-import { authRouter } from "./modules/auth/auth.routes";
+import { aiRouter } from "./modules/ai/ai.routes";
+import { createAuthRouter } from "./modules/auth/auth.routes";
+import type { AuthService } from "./modules/auth/auth.service";
 import { learningRouter } from "./modules/learning/learning.routes";
 import { onboardingRouter } from "./modules/onboarding/onboarding.routes";
 import { pathRouter } from "./modules/path/path.routes";
+import { publicRouter } from "./modules/public/public.routes";
 import { quizRouter } from "./modules/quiz/quiz.routes";
 import { rolesRouter } from "./modules/roles/roles.routes";
 import { errorHandler, notFoundHandler } from "./middleware/error";
@@ -30,7 +33,11 @@ function disabledFeatureGuard(req: Request, _res: Response, next: NextFunction):
   next();
 }
 
-export function createApp(): express.Express {
+export interface AppDependencies {
+  authService?: AuthService;
+}
+
+export function createApp(deps: AppDependencies = {}): express.Express {
   const app = express();
 
   app.disable("x-powered-by");
@@ -43,7 +50,9 @@ export function createApp(): express.Express {
   });
 
   app.use("/api/v1", disabledFeatureGuard);
-  app.use("/api/v1/auth", authRouter);
+  app.use("/api/v1/site", publicRouter);
+  app.use("/api/v1/auth", createAuthRouter(deps.authService));
+  app.use("/api/v1/ai", aiRouter);
   app.use("/api/v1/onboarding", onboardingRouter);
   app.use("/api/v1/roles", rolesRouter);
   app.use("/api/v1/quiz", quizRouter);

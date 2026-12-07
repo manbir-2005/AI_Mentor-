@@ -1,0 +1,7 @@
+{
+  "role": "Duplicate Skill",
+  "skills": [
+    {"skill_key": "python", "target_level": 2, "importance": 2, "stage": 1, "prerequisites": []},
+    {"skill_key": "python", "target_level": 3, "importance": 3, "stage": 2, "prerequisites": []}
+  ]
+}

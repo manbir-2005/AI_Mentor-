@@ -1,15 +1,28 @@
-import type { ApiErrorBody } from "@ai-mentor/shared";
+﻿import type { ApiErrorBody } from "@ai-mentor/shared";
 
 const baseUrl = (import.meta.env.VITE_API_URL as string | undefined) ?? "/api/v1";
 const TOKEN_KEY = "ai-mentor.token";
+export const AUTH_EVENT = "ai-mentor:auth";
 
 export function getToken(): string | null {
-  return localStorage.getItem(TOKEN_KEY);
+  try {
+    return localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
 }
 
+/** Also notifies the auth context so the header and route guards update immediately. */
 export function setToken(token: string | null): void {
-  if (token) localStorage.setItem(TOKEN_KEY, token);
-  else localStorage.removeItem(TOKEN_KEY);
+  try {
+    if (token) localStorage.setItem(TOKEN_KEY, token);
+    else localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    // Storage can be disabled (private mode); in-memory auth still works for this tab.
+  }
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(AUTH_EVENT));
+  }
 }
 
 export class ApiClientError extends Error {
@@ -17,30 +30,81 @@ export class ApiClientError extends Error {
     public readonly status: number,
     public readonly code: string,
     message: string,
+    public readonly details: unknown[] = [],
   ) {
     super(message);
+    this.name = "ApiClientError";
   }
 }
 
-/** Fetch wrapper enforcing the standard error contract (SRS 6.6). */
-export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+/** Format user-facing message, surfacing first Zod issue detail when available. */
+export function formatApiError(error: unknown, fallback = "Something went wrong. Please try again."): string {
+  if (error instanceof ApiClientError) {
+    if (error.code === "VALIDATION_ERROR" && error.details.length > 0) {
+      const first = error.details[0] as { message?: unknown } | undefined;
+      if (typeof first?.message === "string" && first.message.trim()) {
+        return first.message;
+      }
+    }
+    return error.message || fallback;
+  }
+  if (error instanceof Error && error.message.trim()) {
+    return error.message;
+  }
+  return fallback;
+}
+
+function requestHeaders(init?: RequestInit): Headers {
+  const headers = new Headers(init?.headers);
+  if (!headers.has("content-type") && init?.body) headers.set("content-type", "application/json");
   const token = getToken();
-  const response = await fetch(`${baseUrl}${path}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...init.headers,
-    },
-  });
+  if (token) headers.set("authorization", `Bearer ${token}`);
+  return headers;
+}
+
+function friendlyMessage(status: number, body: ApiErrorBody | null, statusText: string): string {
+  const detail = (body?.error?.details?.[0] as { message?: string } | undefined)?.message;
+  const message = body?.error?.message;
+  if (message && message !== "Validation failed" && !/^Request failed\b/i.test(message)) return message;
+  if (detail) return detail;
+  if (status === 401) return "Please sign in again to continue.";
+  if (status === 403) return "You don't have access to that action.";
+  if (status === 404) return "We couldn't find what you asked for.";
+  if (status >= 500) return "The server hit a problem. Please try again in a moment.";
+  return statusText || "Something went wrong. Please try again.";
+}
+
+export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${baseUrl}${path.startsWith("/") ? path : `/${path}`}`, {
+      ...init,
+      headers: requestHeaders(init),
+    });
+  } catch {
+    throw new ApiClientError(0, "NETWORK_ERROR", "We couldn't reach the server. Check your connection and try again.");
+  }
+
+  if (response.status === 204) return undefined as T;
+
+  const text = await response.text();
+  let payload: unknown = null;
+  if (text) {
+    try { payload = JSON.parse(text) as unknown; } catch { payload = text; }
+  }
 
   if (!response.ok) {
-    const body = (await response.json().catch(() => null)) as ApiErrorBody | null;
+    const body = (payload && typeof payload === "object" ? (payload as ApiErrorBody) : null);
     throw new ApiClientError(
       response.status,
-      body?.error.code ?? "UNKNOWN_ERROR",
-      body?.error.message ?? `Request failed with ${response.status}`,
+      body?.error?.code ?? "HTTP_ERROR",
+      friendlyMessage(response.status, body, response.statusText),
+      body?.error?.details ?? [],
     );
   }
-  return (await response.json()) as T;
+
+  if (payload && typeof payload === "object" && "data" in (payload as Record<string, unknown>)) {
+    return (payload as { data: T }).data;
+  }
+  return payload as T;
 }

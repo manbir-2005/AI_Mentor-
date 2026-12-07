@@ -1,3 +1,7 @@
+name: ai-mentor
+
+# One command: copy .env.example to .env, then `docker compose up --build -d`.
+# See docs/DOCKER.md for operating instructions.
 services:
   postgres:
     image: postgres:16-alpine
@@ -14,6 +18,7 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+    restart: unless-stopped
 
   redis:
     image: redis:7-alpine
@@ -25,6 +30,97 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+    restart: unless-stopped
+
+  # One-shot job: applies only migrations not already in schema_migrations.
+  migrate:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.api
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://ai_mentor:ai_mentor@postgres:5432/ai_mentor
+    volumes:
+      - ./db:/app/db:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+    command: ["node", "docker/migrate.mjs"]
+
+  ai:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.ai
+    env_file: .env
+    environment:
+      AI_PROVIDER_MODE: ${AI_PROVIDER_MODE:-mock}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./services/ai_service/app:/app/app
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.api
+    env_file: .env
+    environment:
+      PORT: 4000
+      DATABASE_URL: postgres://ai_mentor:ai_mentor@postgres:5432/ai_mentor
+      REDIS_URL: redis://redis:6379
+      AI_SERVICE_URL: http://ai:8000
+      FEATURE_FLAGS_PATH: /app/config/feature-flags.json
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./apps/api/src:/app/apps/api/src
+      - ./packages/shared/src:/app/packages/shared/src
+      - ./config:/app/config
+      - ./db:/app/db
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      ai:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:4000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.web
+    env_file: .env
+    environment:
+      # Browser-side value: it runs on the host, so it uses the published API port.
+      VITE_API_URL: http://localhost:4000/api/v1
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./apps/web/src:/app/apps/web/src
+      - ./apps/web/public:/app/apps/web/public
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
 
 volumes:
   pgdata:

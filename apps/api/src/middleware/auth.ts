@@ -2,10 +2,17 @@ import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import type { AuthClaims } from "@ai-mentor/shared";
 import { env } from "../config/env";
-import { forbidden, unauthorized } from "../errors";
+import { forbidden, unauthorized, unavailable } from "../errors";
 
 /** JWT auth with 401 for missing/invalid/expired tokens (IF-08, NFR-12). */
 export function requireAuth(req: Request, _res: Response, next: NextFunction): void {
+  if (
+    env.nodeEnv === "production" &&
+    (!process.env.JWT_SECRET || env.jwtSecret === "dev-only-secret-change-me")
+  ) {
+    next(unavailable("Authentication is not configured"));
+    return;
+  }
   const header = req.header("Authorization") ?? "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : "";
   if (!token) {

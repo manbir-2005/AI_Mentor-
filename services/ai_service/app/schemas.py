@@ -3,7 +3,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 Level = Literal[0, 1, 2, 3]
-Task = Literal["quiz", "retest", "outline", "lesson", "lesson_check"]
+Task = Literal["quiz", "retest", "outline", "lesson", "lesson_check", "tutor"]
 
 
 class GenerationRequest(BaseModel):
@@ -16,6 +16,8 @@ class GenerationRequest(BaseModel):
     skill_key: str = Field(alias="skillKey", min_length=1)
     level: Level
     topic: str | None = None
+    question: str | None = Field(alias="question", default=None, max_length=1000)
+    language: str = Field(alias="language", default="en", max_length=12)
     prompt_version: str = Field(alias="promptVersion", default="v1")
 
 
