@@ -1,4 +1,4 @@
-﻿import { Router, type NextFunction, type Request, type Response } from "express";
+import { Router, type NextFunction, type Request, type Response } from "express";
 import { z } from "zod";
 import { notFound, notImplemented } from "../../errors";
 import { requireAuth } from "../../middleware/auth";
@@ -37,4 +37,3 @@ pathRouter.get("/:pathId/lessons/:lessonId/check", aiLimit, (_req, _res, next) =
 pathRouter.post("/:pathId/lessons/:lessonId/check", (_req, _res, next) => {
   next(notImplemented("Score lesson check"));
 });
-

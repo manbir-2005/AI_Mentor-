@@ -1,4 +1,4 @@
-﻿import { Router, type NextFunction, type Request, type Response } from "express";
+import { Router, type NextFunction, type Request, type Response } from "express";
 import type { Level } from "@ai-mentor/shared";
 import { z } from "zod";
 import { notImplemented } from "../../errors";
@@ -17,4 +17,3 @@ quizRouter.post("/:quizId/submit", (_req, _res, next) => {
 quizRouter.get("/:quizId/result", (_req, _res, next) => {
   next(notImplemented("Read quiz result"));
 });
-

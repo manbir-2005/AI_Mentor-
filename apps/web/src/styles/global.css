@@ -1,4 +1,4 @@
-﻿/* ============================================================
+/* ============================================================
    AI Tutor â€” Final UI UX reference match
    Warm charcoal base + coral accent + champagne highlights
    ============================================================ */
@@ -2326,4 +2326,3 @@ code { font-family: ui-monospace, Consolas, monospace; }
 
 .nav-entry { position: relative; }
 .nav-entry.active:hover { transform: translateX(3px); box-shadow: 0 12px 30px rgba(240,138,106,.34), 0 0 0 1px rgba(255, 200, 180, .24), inset 0 1px 0 rgba(255,255,255,.6); }
-
