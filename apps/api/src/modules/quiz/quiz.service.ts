@@ -179,6 +179,30 @@ export async function generateQuiz(
   return deliver(userId, quizId);
 }
 
+/**
+ * Quiz for the level the learner claimed (FR-A09). The level comes from the database,
+ * never from the request. A skill rated None (0) or never rated gets no quiz and no AI call (FR-A12).
+ */
+export async function generateForClaim(
+  userId: string,
+  skillKey: string,
+): Promise<QuizDelivery> {
+  const rows = await query<{ declared_level: Level | null }>(
+    `SELECT ss.declared_level
+     FROM student_skills ss
+     JOIN skills s ON s.skill_id = ss.skill_id
+     WHERE ss.student_id = $1 AND s.skill_key = $2`,
+    [userId, skillKey],
+  );
+
+  const claimed = rows[0]?.declared_level ?? 0;
+  if (claimed === 0) {
+    throw badRequest("Rate this skill above None before taking a quiz");
+  }
+
+  return generateQuiz(userId, skillKey, claimed, "initial");
+}
+
 async function ownedQuiz(userId: string, quizId: string): Promise<QuizRow> {
   const rows = await query<QuizRow>(
     `SELECT
