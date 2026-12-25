@@ -1,0 +1,46 @@
+{
+  "slug": "intro-to-linux-cli",
+  "title": "Introduction to Linux CLI",
+  "domain": "systems",
+  "source_sha256": "fe73b516616de2222f2aeef976d4b2b76ffe0e32bc2a3d19b08bfbc4cabf2b60",
+  "licence": "CC-BY-4.0",
+  "status": "approved",
+  "topics": [
+    {
+      "topic_key": "linux_filesystem_navigation",
+      "title": "Filesystem Navigation",
+      "skill_key": "linux_cli",
+      "level": 1,
+      "position": 1,
+      "summary": "Navigate directories and inspect files using core shell commands.",
+      "pages": [
+        {
+          "title": "Working Directories and Paths",
+          "body": "Use pwd to print your current directory, ls to list entries, and cd with absolute or relative paths to move around the filesystem."
+        },
+        {
+          "title": "Inspecting Directory Contents",
+          "body": "Combine flags such as ls -la to view hidden dotfiles, sizes, ownership, and permission bits."
+        }
+      ]
+    },
+    {
+      "topic_key": "linux_file_permissions",
+      "title": "File Permissions and Ownership",
+      "skill_key": "linux_cli",
+      "level": 2,
+      "position": 2,
+      "summary": "Interpret POSIX permission strings and safely update file access modes.",
+      "pages": [
+        {
+          "title": "Reading Permission Bits",
+          "body": "Each entry tracks read (r), write (w), and execute (x) permissions for owner, group, and others."
+        },
+        {
+          "title": "Changing Modes with chmod",
+          "body": "Use symbolic syntax (chmod u+x script.sh) or octal modes (chmod 644 config.txt) to grant only the access required."
+        }
+      ]
+    }
+  ]
+}
