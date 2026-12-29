@@ -171,15 +171,17 @@ export function DashboardPage() {
 
   const startQuiz = useMutation({
     mutationFn: (claim: Claim) => apiFetch<{ quizId: string }>("/quiz/generate", {
-      method: "POST", body: JSON.stringify({ skillKey: claim.skillKey, level: Math.max(1, claim.claimedLevel) }),
+      // The level comes from the saved claim on the server; the browser sends only the skill.
+      method: "POST", body: JSON.stringify({ skillKey: claim.skillKey }),
     }),
     onSuccess: (quiz) => navigate(`/quiz/${quiz.quizId}`),
     onError: (cause) => setNotice(cause instanceof ApiClientError ? cause.message : "We couldn't start that quiz."),
   });
 
   const buildPath = useMutation({
-    mutationFn: () => apiFetch<{ pathId: string }>("/path/generate", { method: "POST", body: "{}" }),
-    onSuccess: (path) => navigate(`/path/${path.pathId}`),
+    // {} = the role saved in onboarding or on the roles page; no role yet = Foundation view (pathId null).
+    mutationFn: () => apiFetch<{ pathId: string | null }>("/path/generate", { method: "POST", body: "{}" }),
+    onSuccess: (path) => (path.pathId ? navigate(`/path/${path.pathId}`) : navigate("/roles")),
     onError: (cause) => setNotice(cause instanceof ApiClientError ? cause.message : "We couldn't build the path."),
   });
 

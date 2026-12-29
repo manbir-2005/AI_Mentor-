@@ -133,6 +133,19 @@ export function createPgAuthRepository(): AuthRepository {
       );
       return Boolean(rows[0]?.exists);
     },
+
+    async findById(userId: string, tx?: PoolClient): Promise<UserRecord | null> {
+      const rows = await query<UserRecord>(
+        `SELECT ${USER_SELECT_COLUMNS} FROM users WHERE user_id = $1 LIMIT 1`,
+        [userId],
+        tx,
+      );
+      return rows[0] ?? null;
+    },
+
+    async updatePasswordHash(userId: string, passwordHash: string, tx?: PoolClient): Promise<void> {
+      await query("UPDATE users SET password_hash = $2, updated_at = now() WHERE user_id = $1", [userId, passwordHash], tx);
+    },
   };
 }
 

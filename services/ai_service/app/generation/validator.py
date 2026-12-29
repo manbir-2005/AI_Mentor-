@@ -1,3 +1,6 @@
+from ..prompts.registry import SKILL_KEYS
+
+
 class ValidationError(Exception):
     retryable = True
 
@@ -10,6 +13,21 @@ def validate_payload(task: str, payload: dict) -> dict:
     """Validate every AI answer by code before saving or showing it (AI-01 to AI-06)."""
     if not isinstance(payload, dict):
         raise ValidationError("AI output must be a JSON object")
+
+    if task == "topic_match":
+        level = payload.get("level")
+        if payload.get("skill_key") not in SKILL_KEYS:
+            raise ValidationError("topic_match returned an unknown skill_key")
+        if type(level) is not int or level not in (1, 2, 3):
+            raise ValidationError("topic_match level must be 1, 2 or 3")
+        return payload
+
+    if task == "course_draft":
+        summary = payload.get("summary")
+        if not isinstance(summary, str) or not summary.strip():
+            raise ValidationError("course_draft needs a summary")
+        validate_payload("lesson_check", payload)  # same rules: 5 questions, 4 options
+        return payload
 
     if task in _QUESTION_TASKS:
         questions = payload.get("questions")

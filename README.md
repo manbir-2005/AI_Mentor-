@@ -446,7 +446,8 @@ Editable sources for all six diagrams are in
 
 The Phase 1 SRS v1.0 was prepared by Dithsa Dutta (team lead), Aditi Priya (captain),
 Sanjay Kumar, Sanket Subhralok Mohapatra, Shreya Jha, Vikash Kumar, Veeravenkata Satya
-Srilakshmidurga Pennada, Amiksha, Omkar Gorad, and Ragavi P.
+Srilakshmidurga Pennada, Amiksha, Omkar Gorad, and Ragavi P. There might be some changes
+as members might quit or be added to the project.
 
 Every team member writes one SRS section and reviews a different one; reviewers comment
 rather than rewrite. Every requirement has an ID, a priority (Must/Should), and a test a

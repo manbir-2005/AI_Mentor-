@@ -1,12 +1,13 @@
 import type { AuthClaims } from "@ai-mentor/shared";
 import jwt, { type SignOptions } from "jsonwebtoken";
 import { env } from "../../config/env";
-import { conflict, forbidden, unauthorized, unavailable } from "../../errors";
+import { badRequest, conflict, forbidden, unauthorized, unavailable } from "../../errors";
 import { defaultAuthRepository } from "./auth.repository";
 import type {
   AuthRepository,
   AuthResponse,
   AuthUserResponse,
+  ChangePasswordInput,
   FirebaseTokenVerifier,
   GoogleLoginInput,
   LoginInput,
@@ -21,6 +22,7 @@ export interface AuthService {
   register(input: RegisterInput): Promise<AuthResponse>;
   login(input: LoginInput): Promise<AuthResponse>;
   googleLogin(input: GoogleLoginInput): Promise<AuthResponse>;
+  changePassword(userId: string, input: ChangePasswordInput): Promise<void>;
 }
 
 export interface AuthServiceDeps {
@@ -157,6 +159,18 @@ export function createAuthService(deps: AuthServiceDeps = {}): AuthService {
         token: signAuthToken(user),
         user: toAuthUserResponse(user, hasProfile, false),
       };
+    },
+
+    async changePassword(userId: string, input: ChangePasswordInput): Promise<void> {
+      const user = await repository.findById(userId);
+      if (!user) throw unauthorized("This account no longer exists");
+      assertAccountActive(user);
+      if (!user.passwordHash) throw badRequest("This account signs in with Google and has no password to change");
+      // 400, not 401: a 401 would make the web app sign the learner out.
+      if (!(await passwordHasher.verify(input.currentPassword, user.passwordHash))) {
+        throw badRequest("Current password is incorrect", [{ field: "currentPassword" }]);
+      }
+      await repository.updatePasswordHash(userId, await passwordHasher.hash(input.newPassword));
     },
 
     async googleLogin(input: GoogleLoginInput): Promise<AuthResponse> {

@@ -71,7 +71,9 @@ def test_gemini_key_stays_out_of_urls_and_errors(monkeypatch):
         raise httpx.ConnectError(f"cannot reach {url}")
 
     monkeypatch.setattr(gemini, "settings", dataclasses.replace(settings, gemini_api_key="SECRET-KEY"))
-    monkeypatch.setattr(httpx, "post", fake_post)
+    from app.providers import base
+
+    monkeypatch.setattr(base.get_http_client(), "post", fake_post)
 
     with pytest.raises(ProviderError) as exc:
         gemini.GeminiProvider().generate("prompt", "outline", timeout=1)

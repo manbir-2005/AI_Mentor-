@@ -1,0 +1,98 @@
+{
+  "version": 2,
+  "note": "Reference questions reviewed by Ragavi.",
+  "skills": {
+    "sql": {
+      "levels": {
+        "1": {
+          "questions": [
+            {"prompt": "Which SQL statement is used to read rows from a table?", "options": ["SELECT", "INSERT", "UPDATE", "CREATE"], "correct_index": 0},
+            {"prompt": "Which clause filters individual rows before any grouping happens?", "options": ["HAVING", "WHERE", "ORDER BY", "LIMIT"], "correct_index": 1},
+            {"prompt": "Which keyword removes duplicate rows from a query result?", "options": ["UNIQUE", "DISTINCT", "DIFFERENT", "SINGLE"], "correct_index": 1},
+            {"prompt": "Which function returns the number of rows in a group?", "options": ["SUM(*)", "TOTAL(*)", "COUNT(*)", "NUMBER(*)"], "correct_index": 2},
+            {"prompt": "Which clause sorts the rows of a result?", "options": ["GROUP BY", "SORT BY", "ORDER BY", "ARRANGE BY"], "correct_index": 2},
+            {"prompt": "What is the purpose of a primary key?", "options": ["It encrypts a column", "It stores the largest value in a column", "It links to a different database", "It uniquely identifies each row in a table"], "correct_index": 3},
+            {"prompt": "What does an INNER JOIN return?", "options": ["All rows from the left table only", "Only rows with matching values in both tables", "All rows from both tables, with NULLs for missing matches", "Only rows that have no match"], "correct_index": 1},
+            {"prompt": "What is the HAVING clause used for?", "options": ["Filtering groups after GROUP BY and aggregation", "Filtering rows before grouping", "Sorting the groups", "Renaming columns"], "correct_index": 0},
+            {"prompt": "What does a LEFT JOIN return?", "options": ["All rows from the left table plus matching rows from the right table", "Only rows that match in both tables", "All rows from the right table only", "Only rows with no match in the right table"], "correct_index": 0},
+            {"prompt": "Which condition correctly tests whether a column has no value?", "options": ["column = NULL", "column IS NULL", "column == NULL", "column EQUALS NULL"], "correct_index": 1}
+          ]
+        },
+        "2": {
+          "questions": [
+            {"prompt": "What does COUNT(email) count?", "options": ["Non-NULL values in the email column", "All rows, including NULL emails", "Only distinct email values", "Only NULL email values"], "correct_index": 0},
+            {"prompt": "Which query finds departments with more than 5 employees?", "options": ["SELECT dept FROM emp WHERE COUNT(*) > 5", "SELECT dept FROM emp GROUP BY dept HAVING COUNT(*) > 5", "SELECT dept FROM emp HAVING dept > 5", "SELECT dept FROM emp ORDER BY COUNT(*) > 5"], "correct_index": 1},
+            {"prompt": "How does UNION differ from UNION ALL?", "options": ["UNION keeps duplicates", "UNION joins columns side by side", "UNION removes duplicate rows", "UNION requires a primary key"], "correct_index": 2},
+            {"prompt": "What does a foreign key enforce?", "options": ["Values in a column are always unique", "Rows are stored in sorted order", "A column can never be NULL", "Non-NULL values must match a key in the referenced table"], "correct_index": 3},
+            {"prompt": "In a LEFT JOIN, which value appears in right-table columns when there is no match?", "options": ["NULL", "0", "An empty string", "The previous row's value"], "correct_index": 0},
+            {"prompt": "Which predicate matches names that start with 'A'?", "options": ["name = 'A%'", "name LIKE 'A%'", "name LIKE '%A'", "name IN 'A'"], "correct_index": 1},
+            {"prompt": "Which values does x BETWEEN 1 AND 5 include for an integer x?", "options": ["2, 3 and 4 only", "1, 2, 3 and 4", "1, 2, 3, 4 and 5", "2, 3, 4 and 5"], "correct_index": 2},
+            {"prompt": "What can a subquery used with IN return?", "options": ["Exactly one row and many columns", "Only a table name", "Only a boolean value", "One column with any number of rows"], "correct_index": 3},
+            {"prompt": "What happens if an UPDATE statement has no WHERE clause?", "options": ["It updates every row in the table", "It updates only the first row", "It always raises a syntax error", "It inserts a new row"], "correct_index": 0},
+            {"prompt": "What does AVG(score) do with NULL scores?", "options": ["Treats them as zero", "Ignores them", "Returns NULL if any score is NULL", "Raises an error"], "correct_index": 1}
+          ]
+        },
+        "3": {
+          "questions": [
+            {"prompt": "For scores 90, 90, 80, what does RANK() ordered by score descending assign?", "options": ["1, 1, 3", "1, 1, 2", "1, 2, 3", "2, 2, 3"], "correct_index": 0},
+            {"prompt": "For scores 90, 90, 80, what does DENSE_RANK() ordered by score descending assign?", "options": ["1, 1, 3", "1, 1, 2", "1, 2, 3", "2, 2, 3"], "correct_index": 1},
+            {"prompt": "How does a window function such as SUM(x) OVER (PARTITION BY g) differ from GROUP BY g?", "options": ["It removes NULL partitions", "It can only be used in WHERE", "It keeps each row while adding the group total", "It returns one row per group"], "correct_index": 2},
+            {"prompt": "Which index best supports WHERE customer_id = ? AND order_date > ?", "options": ["An index on (order_date) only", "An index on (total, customer_id)", "An index on (total) only", "A composite index on (customer_id, order_date)"], "correct_index": 3},
+            {"prompt": "If a subquery returns a NULL, what does x NOT IN (subquery) return for an x that matches no other value?", "options": ["Unknown, so the row is filtered out", "True, so the row is kept", "False, because NULL equals x", "A syntax error"], "correct_index": 0},
+            {"prompt": "What is a non-repeatable read?", "options": ["Reading uncommitted data from another transaction", "Re-reading a row and seeing a change committed by another transaction", "A query that can only run once", "Two transactions waiting on each other"], "correct_index": 1},
+            {"prompt": "What is a deadlock?", "options": ["A query that returns no rows", "An index that is out of date", "Transactions each waiting for locks the other holds", "A transaction that was rolled back by its user"], "correct_index": 2},
+            {"prompt": "What is a correlated subquery?", "options": ["A subquery that runs on another database", "A subquery used only in FROM", "A subquery with a GROUP BY", "A subquery that refers to columns of the outer query"], "correct_index": 3},
+            {"prompt": "What does the atomicity property of a transaction guarantee?", "options": ["All of its changes apply or none do", "Committed data survives a crash", "Concurrent transactions never wait", "Every column has a single data type"], "correct_index": 0},
+            {"prompt": "What is a common reason WHERE UPPER(name) = 'ASHA' cannot use a plain index on name?", "options": ["Indexes never work on text", "The function changes the indexed value being compared", "WHERE clauses ignore indexes", "UPPER sorts the table first"], "correct_index": 1}
+          ]
+        }
+      }
+    },
+    "python_basics": {
+      "levels": {
+        "1": {
+          "questions": [
+            {"prompt": "Which built-in function prints text to the screen?", "options": ["input()", "print()", "echo()", "show()"], "correct_index": 1},
+            {"prompt": "What is the type of the value 3.14 in Python?", "options": ["int", "str", "float", "bool"], "correct_index": 2},
+            {"prompt": "Which of these creates a list?", "options": ["(1, 2, 3)", "{1, 2, 3}", "[1, 2, 3]", "<1, 2, 3>"], "correct_index": 2},
+            {"prompt": "Which keyword defines a function?", "options": ["func", "define", "def", "function"], "correct_index": 2},
+            {"prompt": "What does len(\"hello\") return?", "options": ["4", "5", "6", "\"hello\""], "correct_index": 1},
+            {"prompt": "Which symbol starts a single-line comment?", "options": ["//", "#", "--", "/*"], "correct_index": 1},
+            {"prompt": "How do you read the value stored under the key \"a\" in a dictionary d?", "options": ["d(a)", "d[\"a\"]", "d->a", "d::a"], "correct_index": 1},
+            {"prompt": "What does [1, 2, 3][-1] evaluate to?", "options": ["IndexError", "1", "2", "3"], "correct_index": 3},
+            {"prompt": "What is the main difference between a tuple and a list?", "options": ["A tuple cannot be changed after it is created", "A tuple can only hold numbers", "A tuple is always faster to print", "A tuple can only hold one item"], "correct_index": 0},
+            {"prompt": "What values does range(3) produce?", "options": ["1, 2, 3", "0, 1, 2", "0, 1, 2, 3", "1, 2"], "correct_index": 1}
+          ]
+        },
+        "2": {
+          "questions": [
+            {"prompt": "What does [x * 2 for x in range(3)] produce?", "options": ["[0, 2, 4]", "[2, 4, 6]", "[0, 1, 2]", "[0, 2, 4, 6]"], "correct_index": 0},
+            {"prompt": "What does 'hello'[1:4] evaluate to?", "options": ["'hel'", "'ell'", "'ello'", "'hell'"], "correct_index": 1},
+            {"prompt": "What does d.get('x', 0) return when 'x' is not a key in d?", "options": ["None", "A KeyError", "0", "False"], "correct_index": 2},
+            {"prompt": "After a = [1, 2]; b = a; b.append(3), what is a?", "options": ["[1, 2]", "[3]", "An error", "[1, 2, 3]"], "correct_index": 3},
+            {"prompt": "Which block handles an exception raised inside try?", "options": ["except", "catch", "rescue", "error"], "correct_index": 0},
+            {"prompt": "What does *args collect in a function definition?", "options": ["Extra keyword arguments as a dict", "Extra positional arguments as a tuple", "Only the first argument", "All global variables"], "correct_index": 1},
+            {"prompt": "What does list(enumerate(['a', 'b'])) return?", "options": ["[('a', 0), ('b', 1)]", "[(1, 'a'), (2, 'b')]", "[(0, 'a'), (1, 'b')]", "['a', 'b']"], "correct_index": 2},
+            {"prompt": "Why is 'with open(path) as f:' preferred for reading files?", "options": ["It loads the file faster", "It prevents every file error", "It makes the file read-only on disk", "It closes the file automatically when the block ends"], "correct_index": 3},
+            {"prompt": "What does set([1, 2, 2, 3]) contain?", "options": ["The values 1, 2 and 3", "The values 1, 2, 2 and 3", "Only the value 2", "The values 1 and 3"], "correct_index": 0},
+            {"prompt": "What does a function return if it has no return statement?", "options": ["0", "None", "False", "An empty string"], "correct_index": 1}
+          ]
+        },
+        "3": {
+          "questions": [
+            {"prompt": "Given def f(x, a=[]): a.append(x); return a, what does f(2) return after f(1)?", "options": ["[1, 2]", "[2]", "[1]", "A TypeError"], "correct_index": 0},
+            {"prompt": "What does a function containing yield return when called?", "options": ["A list of all values", "A generator object", "The first yielded value", "None"], "correct_index": 1},
+            {"prompt": "What does [f() for f in [lambda: i for i in range(3)]] produce?", "options": ["[0, 1, 2]", "[0, 0, 0]", "[2, 2, 2]", "[3, 3, 3]"], "correct_index": 2},
+            {"prompt": "What is the difference between == and is?", "options": ["is compares values and == compares identity", "They are always interchangeable", "== works only on numbers", "== compares values and is compares object identity"], "correct_index": 3},
+            {"prompt": "What does the @decorator syntax above a function do?", "options": ["Rebinds the name to decorator(function)", "Runs the function immediately", "Makes the function private", "Compiles the function to C"], "correct_index": 0},
+            {"prompt": "In CPython with the GIL enabled, which work usually benefits most from threading?", "options": ["Pure Python number crunching", "Waiting on many network requests", "Recursive arithmetic", "Sorting one small list"], "correct_index": 1},
+            {"prompt": "After a = [[0]] * 2; a[0].append(1), what is a?", "options": ["[[0, 1], [0]]", "[[0], [0]]", "[[0, 1], [0, 1]]", "[[0, 1]]"], "correct_index": 2},
+            {"prompt": "Which pair of methods makes an object usable in a with statement?", "options": ["__init__ and __del__", "__iter__ and __next__", "__get__ and __set__", "__enter__ and __exit__"], "correct_index": 3},
+            {"prompt": "What is the average time complexity of a key lookup in a dict?", "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"], "correct_index": 0},
+            {"prompt": "What does copy.deepcopy do that copy.copy does not?", "options": ["Copies only the outer object", "Recursively copies the nested objects", "Makes the copy immutable", "Saves the object to disk"], "correct_index": 1}
+          ]
+        }
+      }
+    }
+  }
+}

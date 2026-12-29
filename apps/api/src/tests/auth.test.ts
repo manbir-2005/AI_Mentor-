@@ -6,7 +6,7 @@ import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../app";
 import { env } from "../config/env";
-import { unauthorized } from "../errors";
+import { unauthorized, unavailable } from "../errors";
 import { createAuthService } from "../modules/auth/auth.service";
 import type {
   AuthRepository,
@@ -123,6 +123,16 @@ class InMemoryAuthRepository implements AuthRepository {
 
   async hasStudentProfile(userId: string): Promise<boolean> {
     return this.profiles.has(userId);
+  }
+
+  async findById(userId: string): Promise<UserRecord | null> {
+    const user = this.users.get(userId);
+    return user ? { ...user } : null;
+  }
+
+  async updatePasswordHash(userId: string, passwordHash: string): Promise<void> {
+    const user = this.users.get(userId);
+    if (user) this.users.set(userId, { ...user, passwordHash });
   }
 }
 
@@ -544,4 +554,71 @@ describe("Authentication API (/api/v1/auth)", () => {
       expect(stored?.googleUid).toBeNull();
     });
   });
+
+  describe("Change password (POST /auth/password, used by the Settings page)", () => {
+    const register = async () => {
+      const res = await request(app)
+        .post("/api/v1/auth/register")
+        .send({ email: "pw@example.com", password: "OldPassword1!", name: "Pat Example" });
+      return res.body.token as string;
+    };
+    const change = (token: string | null, body: unknown) => {
+      const req = request(app).post("/api/v1/auth/password");
+      if (token) req.set("Authorization", `Bearer ${token}`);
+      return req.send(body as object);
+    };
+
+    it("changes the password: the old one stops working, the new one logs in", async () => {
+      const token = await register();
+      const res = await change(token, { currentPassword: "OldPassword1!", newPassword: "NewPassword2@" });
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual({ success: true, data: { changed: true } });
+      const oldLogin = await request(app).post("/api/v1/auth/login").send({ email: "pw@example.com", password: "OldPassword1!" });
+      expect(oldLogin.status).toBe(401);
+      const newLogin = await request(app).post("/api/v1/auth/login").send({ email: "pw@example.com", password: "NewPassword2@" });
+      expect(newLogin.status).toBe(200);
+    });
+
+    it("rejects a wrong current password with 400, not 401 (the web app would sign the learner out)", async () => {
+      const token = await register();
+      const res = await change(token, { currentPassword: "Wrong-pass9!", newPassword: "NewPassword2@" });
+      expect(res.status).toBe(400);
+      const login = await request(app).post("/api/v1/auth/login").send({ email: "pw@example.com", password: "OldPassword1!" });
+      expect(login.status).toBe(200);
+    });
+
+    it("applies the registration password rules to the new password and rejects extra fields", async () => {
+      const token = await register();
+      expect((await change(token, { currentPassword: "OldPassword1!", newPassword: "short" })).status).toBe(400);
+      expect(
+        (await change(token, { currentPassword: "OldPassword1!", newPassword: "NewPassword2@", userId: "x" })).status,
+      ).toBe(400);
+    });
+
+    it("needs a token", async () => {
+      expect((await change(null, { currentPassword: "OldPassword1!", newPassword: "NewPassword2@" })).status).toBe(401);
+    });
+
+    it("a Google-only account (no password yet) gets 400", async () => {
+      const user = await repo.createGoogleUser({
+        email: "g@example.com", googleUid: "g-1", name: "G User", firstName: null, lastName: null, avatarUrl: null,
+      } as CreateGoogleUserParams);
+      const token = jwt.sign({ sub: user.userId, email: user.email, role: "learner" }, env.jwtSecret);
+      const res = await change(token, { currentPassword: "Anything1!", newPassword: "NewPassword2@" });
+      expect(res.status).toBe(400);
+    });
+  });
+
+  it("email login still works while Google sign-in is down", async () => {
+    verifyHandler = async () => {
+      throw unavailable("Google sign-in is not answering. Sign in with your email and password.");
+    };
+    await request(app).post("/api/v1/auth/register").send({ email: "fallback@example.com", password: "OldPassword1!" });
+    const google = await request(app).post("/api/v1/auth/google").send({ idToken: "x" });
+    expect(google.status).toBe(503);
+    expect(google.body.error.retryable).toBe(true);
+    const email = await request(app).post("/api/v1/auth/login").send({ email: "fallback@example.com", password: "OldPassword1!" });
+    expect(email.status).toBe(200);
+  });
 });
+

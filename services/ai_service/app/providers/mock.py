@@ -10,6 +10,16 @@ class MockProvider(Provider):
     name = "mock"
 
     def generate(self, prompt: str, task: str, timeout: float = 0) -> dict:
+        if task == "topic_match":
+            return {"skill_key": "sql", "level": 1}
+        if task == "course_draft":
+            return {
+                "summary": "Mock summary of the chapter.",
+                "questions": [
+                    {"prompt": f"Check question {i + 1}", "options": ["A", "B", "C", "D"], "correct_index": i % 4}
+                    for i in range(5)
+                ],
+            }
         questions = [
             {
                 "prompt": f"Question {i + 1} about {task}",

@@ -45,6 +45,14 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Password is required"),
 });
 
+/** POST /auth/password: the new password follows the registration rules. */
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Current password is required").max(128),
+    newPassword: passwordSchema,
+  })
+  .strict();
+
 export const googleLoginSchema = z.object({
   idToken: z.string().trim().min(1, "ID token is required"),
 });

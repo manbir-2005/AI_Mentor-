@@ -206,6 +206,10 @@ describe.runIf(runPgTests)("Migration 008 — Real PostgreSQL schema & repositor
     const client = await getPool().connect();
     try {
       await client.query("BEGIN");
+      // A used database (any learner who marked a topic done or left a quiz open) would block 008
+      // down/up. Clear those rows inside this transaction only: the ROLLBACK below puts them back.
+      await client.query("DELETE FROM topic_progress");
+      await client.query("DELETE FROM quiz_results WHERE score IS NULL");
       await client.query(migration008Down);
 
       const scoreDown = await client.query<{ is_nullable: string }>(
@@ -253,7 +257,8 @@ describe.runIf(runPgTests)("Migration 008 — Real PostgreSQL schema & repositor
       const upSet = new Set(colsUp.rows.map((r) => r.column_name));
       expect(upSet.has("skill_key")).toBe(true);
       expect(upSet.has("topic_order")).toBe(true);
-      await client.query("COMMIT");
+      // Never commit: the test proves down + up inside one transaction and leaves the shared database as it was.
+      await client.query("ROLLBACK");
     } catch (error) {
       await client.query("ROLLBACK").catch(() => undefined);
       throw error;

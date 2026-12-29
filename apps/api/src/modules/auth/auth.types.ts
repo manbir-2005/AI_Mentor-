@@ -51,6 +51,11 @@ export interface LoginInput {
   password: string;
 }
 
+export interface ChangePasswordInput {
+  currentPassword: string;
+  newPassword: string;
+}
+
 export interface GoogleLoginInput {
   idToken: string;
 }
@@ -116,4 +121,6 @@ export interface AuthRepository {
     tx?: PoolClient,
   ): Promise<UserRecord>;
   hasStudentProfile(userId: string, tx?: PoolClient): Promise<boolean>;
+  findById(userId: string, tx?: PoolClient): Promise<UserRecord | null>;
+  updatePasswordHash(userId: string, passwordHash: string, tx?: PoolClient): Promise<void>;
 }

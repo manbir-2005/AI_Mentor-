@@ -1,8 +1,20 @@
-﻿import type { ApiErrorBody } from "@ai-mentor/shared";
+import type { ApiErrorBody } from "@ai-mentor/shared";
 
 const baseUrl = (import.meta.env.VITE_API_URL as string | undefined) ?? "/api/v1";
 const TOKEN_KEY = "ai-mentor.token";
 export const AUTH_EVENT = "ai-mentor:auth";
+/** Fired with the part that is down ("ai", "db", "offline") or null once a request succeeds again. */
+export const SERVICE_EVENT = "ai-mentor:service";
+export type ServiceState = "ai" | "db" | "offline" | null;
+
+let lastServiceState: ServiceState = null;
+/** What the last request said, for a banner that mounts after the failure. */
+export const currentServiceState = (): ServiceState => lastServiceState;
+function reportService(state: ServiceState): void {
+  if (state === lastServiceState || typeof window === "undefined") return;
+  lastServiceState = state;
+  window.dispatchEvent(new CustomEvent(SERVICE_EVENT, { detail: state }));
+}
 
 export function getToken(): string | null {
   try {
@@ -31,6 +43,9 @@ export class ApiClientError extends Error {
     public readonly code: string,
     message: string,
     public readonly details: unknown[] = [],
+    /** From the API error contract: true for 503/504 (try again), with the failed part. */
+    public readonly retryable = false,
+    public readonly service?: "ai" | "db",
   ) {
     super(message);
     this.name = "ApiClientError";
@@ -82,7 +97,8 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
       headers: requestHeaders(init),
     });
   } catch {
-    throw new ApiClientError(0, "NETWORK_ERROR", "We couldn't reach the server. Check your connection and try again.");
+    reportService("offline");
+    throw new ApiClientError(0, "NETWORK_ERROR", "We couldn't reach the server. Check your connection and try again.", [], true);
   }
 
   if (response.status === 204) return undefined as T;
@@ -95,13 +111,19 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
 
   if (!response.ok) {
     const body = (payload && typeof payload === "object" ? (payload as ApiErrorBody) : null);
+    const retryable = body?.error?.retryable ?? (response.status === 503 || response.status === 504);
+    const service = body?.error?.service;
+    if (retryable && service) reportService(service);
     throw new ApiClientError(
       response.status,
       body?.error?.code ?? "HTTP_ERROR",
       friendlyMessage(response.status, body, response.statusText),
       body?.error?.details ?? [],
+      retryable,
+      service,
     );
   }
+  reportService(null);
 
   if (payload && typeof payload === "object" && "data" in (payload as Record<string, unknown>)) {
     return (payload as { data: T }).data;

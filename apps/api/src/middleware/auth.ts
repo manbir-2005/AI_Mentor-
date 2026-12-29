@@ -27,6 +27,21 @@ export function requireAuth(req: Request, _res: Response, next: NextFunction): v
   }
 }
 
+/** Role check after requireAuth: admin routes answer 403 to learners (IF-08). */
+export function requireRole(role: AuthClaims["role"]) {
+  return (req: Request, _res: Response, next: NextFunction): void => {
+    if (!req.claims) {
+      next(unauthorized());
+      return;
+    }
+    if (req.claims.role !== role) {
+      next(forbidden("Admins only"));
+      return;
+    }
+    next();
+  };
+}
+
 /** Ownership check: a learner may only touch their own resources (IF-08, NFR-13). */
 export function requireOwnership(paramKey: string) {
   return (req: Request, _res: Response, next: NextFunction): void => {

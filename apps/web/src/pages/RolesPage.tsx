@@ -32,13 +32,14 @@ export function RolesPage() {
   const choose = useMutation({
     mutationFn: async (roleId: string) => {
       setErrorText("");
-      // TODO(Omkar): confirm the "not sure" body once the select endpoint is merged.
       await apiFetch("/roles/select", { method: "POST", body: JSON.stringify({ roleId }) });
-      return apiFetch<{ pathId: string }>("/path/generate", { method: "POST", body: "{}" });
+      const body = roleId === NOT_SURE ? {} : { roleId };
+      return apiFetch<{ pathId: string | null }>("/path/generate", { method: "POST", body: JSON.stringify(body) });
     },
     onSuccess: (result) => {
       void queryClient.invalidateQueries();
-      navigate(`/path/${result.pathId}`);
+      // "Not sure yet" has no saved path: the dashboard shows the six Foundation skills.
+      navigate(result.pathId ? `/path/${result.pathId}` : "/dashboard");
     },
     onError: (cause) => setErrorText(friendlyError(cause, "We couldn't build that path. Try again.")),
   });

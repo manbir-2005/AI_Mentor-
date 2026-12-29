@@ -1,9 +1,10 @@
 import { Router } from "express";
 import { requireAuth } from "../../middleware/auth";
+import { loginLimit } from "../../middleware/loginLimit";
 import { validateBody } from "../../middleware/validate";
-import { googleLoginSchema, loginSchema, registerSchema } from "./auth.schema";
+import { changePasswordSchema, googleLoginSchema, loginSchema, registerSchema } from "./auth.schema";
 import { type AuthService, defaultAuthService } from "./auth.service";
-import type { GoogleLoginInput, LoginInput, RegisterInput } from "./auth.types";
+import type { ChangePasswordInput, GoogleLoginInput, LoginInput, RegisterInput } from "./auth.types";
 
 /** Authentication routes for email/password registration, login, and Firebase Google sign-in. */
 export function createAuthRouter(authService: AuthService = defaultAuthService): Router {
@@ -18,7 +19,7 @@ export function createAuthRouter(authService: AuthService = defaultAuthService):
     }
   });
 
-  router.post("/login", validateBody(loginSchema), async (_req, res, next) => {
+  router.post("/login", loginLimit, validateBody(loginSchema), async (_req, res, next) => {
     try {
       const result = await authService.login(res.locals.body as LoginInput);
       res.status(200).json(result);
@@ -42,6 +43,15 @@ export function createAuthRouter(authService: AuthService = defaultAuthService):
 
   router.post("/google", validateBody(googleLoginSchema), handleGoogleLogin);
   router.post("/google-login", validateBody(googleLoginSchema), handleGoogleLogin);
+
+  router.post("/password", requireAuth, validateBody(changePasswordSchema), async (req, res, next) => {
+    try {
+      await authService.changePassword(req.claims!.sub, res.locals.body as ChangePasswordInput);
+      res.status(200).json({ success: true, data: { changed: true } });
+    } catch (error) {
+      next(error);
+    }
+  });
 
   router.get("/me", requireAuth, (req, res) => {
     res.json({ user: req.claims });

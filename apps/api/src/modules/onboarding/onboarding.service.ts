@@ -9,10 +9,10 @@ export const NOT_SURE = "not_sure";
 /** Same slug rule as GET /roles, so the form can send back what it was given. */
 export const roleSlug = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
-/** Turn a role slug into the role name used in the roles table. null means "not sure yet". */
+/** Turn a role slug (or the role name the web form shows) into the role name used in the roles table. null means "not sure yet". */
 function resolveRoleName(targetRole: string): string | null {
   if (targetRole === NOT_SURE) return null;
-  const match = loadRoleSeeds().find((seed) => roleSlug(seed.role) === targetRole);
+  const match = loadRoleSeeds().find((seed) => roleSlug(seed.role) === roleSlug(targetRole));
   if (!match) throw badRequest(`Unknown targetRole "${targetRole}"`, [{ field: "targetRole" }]);
   return match.role;
 }
@@ -202,8 +202,8 @@ export async function updateForm(userId: string, patch: OnboardingUpdate) {
       }
       await client.query(
         `INSERT INTO student_profile (user_id, qualification, study_year, languages, syllabus_subjects, form_progress)
-         VALUES ($1, $2, $3, $4, $5, 20)`,
-        [userId, patch.qualification, patch.yearOfStudy, unique(patch.languagesAndTools ?? []), unique(patch.syllabusSubjects ?? [])],
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [userId, patch.qualification, patch.yearOfStudy, unique(patch.languagesAndTools ?? []), unique(patch.syllabusSubjects ?? []), patch.formProgress ?? 20],
       );
     } else {
       await client.query(
@@ -211,7 +211,8 @@ export async function updateForm(userId: string, patch: OnboardingUpdate) {
            qualification = COALESCE($2, qualification),
            study_year = COALESCE($3, study_year),
            languages = COALESCE($4, languages),
-           syllabus_subjects = COALESCE($5, syllabus_subjects)
+           syllabus_subjects = COALESCE($5, syllabus_subjects),
+           form_progress = COALESCE($6, form_progress)
          WHERE user_id = $1`,
         [
           userId,
@@ -219,6 +220,7 @@ export async function updateForm(userId: string, patch: OnboardingUpdate) {
           patch.yearOfStudy ?? null,
           patch.languagesAndTools ? unique(patch.languagesAndTools) : null,
           patch.syllabusSubjects ? unique(patch.syllabusSubjects) : null,
+          patch.formProgress ?? null,
         ],
       );
     }

@@ -11,13 +11,13 @@ repeat request within 5 seconds (NFR-09). Lesson responses may use SSE (`text/ev
 | Auth (reused) | `POST /auth/register`, `POST /auth/login`, `GET /auth/me` |
 | Onboarding | `POST /onboarding/form`, `GET /onboarding/form`, `PUT /onboarding/form` |
 | Roles | `GET /roles`, `POST /roles/suggest`, `POST /roles/select` |
-| Quiz | `POST /quiz/generate`, `POST /quiz/:quizId/submit`, `GET /quiz/:quizId/result` |
-| Path | `POST /path/generate`, `GET /path`, `GET /path/:pathId` |
-| Content | `GET /path/:pathId/items/:itemId/outline`, `GET /path/:pathId/lessons/:lessonId`, `GET|POST /path/:pathId/lessons/:lessonId/check` |
+| Quiz | `POST /quiz/generate` (body `{ skillKey }` only: the level is the learner's saved claim), `GET /quiz/:quizId` (questions, never answers), `POST /quiz/:quizId/submit`, `GET /quiz/:quizId/result` |
+| Path | `POST /path/generate` (no `roleId`: the role saved in onboarding or on the roles page), `GET /path`, `GET /path/:pathId` |
+| Content | `GET /path/:pathId/items/:itemId/outline`, `GET /path/:pathId/lessons/:lessonId`, `GET|POST /path/:pathId/lessons/:lessonId/check` (skill must be on the learner's path; lesson and check topics must come from that skill's outline) |
 | Learning | `GET /learning/dashboard`, `GET /learning/summary`, `GET /learning/history`, `GET /learning/resources`, `POST /learning/topics/complete`, `POST /learning/topics/:progressId/complete` |
 | AI tutor | `POST /ai/tutor` (question, optional skillKey/level/language), `GET /ai/status` |
-| Account | `POST /auth/password` (authenticated password change) |
-| Admin | `GET /admin/flags`, `GET /admin/roles`, `GET /admin/audit`, `PUT /admin/prompts` |
+| Account | `POST /auth/password` (authenticated password change; `POST /auth/login` allows 10 failed tries per email and 50 per IP in 15 minutes, then 429) |
+| Admin (admin role only, learners get 403) | `GET /admin/flags`, `GET /admin/roles`, `GET /admin/audit`; `PUT /admin/prompts` answers 404 until prompt versions arrive in Phase 2 |
 | Public site data | `GET /site/stats`, `GET /site/reviews` (public, counted from PostgreSQL) |
 | Health | `GET /health` (public) |
 

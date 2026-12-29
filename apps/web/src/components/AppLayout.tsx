@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { ServiceBanner } from "./ServiceBanner";
 import { useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { apiFetch } from "../api/client";
@@ -231,6 +232,7 @@ export function AppLayout() {
         </header>
 
         <main className="dash-content">
+          <ServiceBanner />
           <Outlet />
         </main>
       </div>

@@ -17,6 +17,18 @@ def generate_content(
     normalized = request.model_copy(update={"task": task})
     # The API sends what is left of its own deadline; stop when it stops waiting.
     budget = x_request_timeout_ms / 1000 if x_request_timeout_ms and x_request_timeout_ms > 0 else None
+    if normalized.task in ("topic_match", "course_draft"):
+        missing = "" if (normalized.chapter_text or "").strip() else "chapterText"
+    else:
+        missing = "skillKey and level" if normalized.skill_key is None or normalized.level is None else ""
+    if missing:
+        return JSONResponse(
+            status_code=422,
+            content={
+                "success": False,
+                "error": {"code": "AI_VALIDATION_ERROR", "message": f"{missing} required", "details": []},
+            },
+        )
     try:
         return generate(normalized, budget)
     except ValidationError as exc:

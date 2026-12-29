@@ -56,7 +56,8 @@ services:
         condition: service_healthy
     restart: "no"
     # One runner for compose, CI and laptops (apps/api/src/db/migrate.ts); it adopts docker/migrate.mjs history.
-    command: ["npm", "run", "migrate", "--workspace", "@ai-mentor/api"]
+    # Then the role and skill seeds (idempotent upserts), so a fresh machine can onboard a learner straight away.
+    command: ["sh", "-c", "npm run migrate --workspace @ai-mentor/api && npm run seed --workspace @ai-mentor/api"]
 
   # Local only: shared teammate login ai_mentor_editor / editor_demo (add and edit rows, no deletes
   # or schema changes). See db/dev/editor-role.sql. Never part of a staging or production deploy.

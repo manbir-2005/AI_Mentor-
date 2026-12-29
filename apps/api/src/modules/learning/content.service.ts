@@ -4,7 +4,7 @@ import type { Pool } from "pg";
 import { z } from "zod";
 import { generate } from "../../ai/client";
 import { env } from "../../config/env";
-import { badRequest, forbidden, notFound, unavailable, unprocessable } from "../../errors";
+import { ApiError, badRequest, forbidden, notFound, unavailable, unprocessable } from "../../errors";
 import { pathIdSchema } from "../dashboard/dashboard.schema";
 
 type Db = Pick<Pool, "query">;
@@ -118,6 +118,35 @@ export async function assertPathOwner(db: Db, studentId: string, pathId: string)
   }
 }
 
+/** Only skills on the learner's own path reach the AI (security finding 16 Dec). */
+async function assertSkillOnPath(db: Db, pathId: string, skillKey: string): Promise<void> {
+  const { rows } = await db.query(
+    `SELECT 1 FROM learning_path lp
+       JOIN role_skills rs ON rs.role_id = lp.role_id
+       JOIN skills s ON s.skill_id = rs.skill_id
+      WHERE lp.path_id = $1 AND s.skill_key = $2
+      LIMIT 1`,
+    [pathId, skillKey],
+  );
+  if (!rows[0]) throw badRequest("That skill is not on your learning path");
+}
+
+/** Lessons and checks are only for topics of the skill's outline, so no free text reaches a prompt or the shared cache. */
+async function assertTopicInOutline(db: Db, skillKey: string, level: Level, topic: string): Promise<void> {
+  const { rows } = await db.query(
+    `SELECT 1 FROM topic_outlines
+      WHERE skill_key = $1 AND verified_level = $2 AND prompt_version = $3 AND topics ? $4
+      LIMIT 1`,
+    [skillKey, level, env.promptVersion, topic],
+  );
+  if (!rows[0]) throw badRequest("That topic is not in this skill's outline. Open the outline first.");
+}
+
+/** A timeout stays a 504; every other AI failure becomes the calm, retryable 503. */
+function aiFailure(err: unknown): ApiError {
+  return err instanceof ApiError && err.status === 504 ? err : unavailable("Try again in a moment", "ai");
+}
+
 export async function getTopicOutline(
   db: Db,
   studentId: string,
@@ -128,6 +157,7 @@ export async function getTopicOutline(
   await assertPathOwner(db, studentId, pathId);
   const cleanSkill = skillKey.trim();
   if (!cleanSkill) throw badRequest("Skill key is required");
+  await assertSkillOnPath(db, pathId, cleanSkill);
 
   const promptVersion = env.promptVersion;
   const cached = await db.query<{
@@ -191,6 +221,7 @@ export async function getTopicOutline(
         promptVersion: saved.prompt_version,
       };
     } catch (err) {
+      if (err instanceof ApiError && err.status === 504) throw err; // the 60 s budget is spent: no second try
       lastError = err;
     }
   }
@@ -213,6 +244,8 @@ export async function getTopicLesson(
   if (!cleanSkill || !cleanTopic) {
     throw badRequest("Skill key and topic are required");
   }
+  await assertSkillOnPath(db, pathId, cleanSkill);
+  await assertTopicInOutline(db, cleanSkill, params.level, cleanTopic);
 
   const promptVersion = env.promptVersion;
   const cached = await db.query<{
@@ -242,14 +275,20 @@ export async function getTopicLesson(
     };
   }
 
+  let raw: { data?: { content?: unknown } };
   try {
-    const raw = await generate<{ data?: { content?: unknown } }>("lesson", {
+    raw = await generate<{ data?: { content?: unknown } }>("lesson", {
       task: "lesson",
       skillKey: cleanSkill,
       level: params.level,
       topic: cleanTopic,
       promptVersion,
     });
+  } catch (err) {
+    // Only AI failures are "AI unavailable"; a bad lesson is 422 and a database error stays a database error.
+    throw aiFailure(err);
+  }
+  {
     // The AI service speaks snake_case (code_examples); the API and the web app use codeExamples.
     const aiContent = raw.data?.content as Record<string, unknown> | undefined;
     const content = validateLessonContent(
@@ -281,8 +320,6 @@ export async function getTopicLesson(
       content: validateLessonContent(saved.content),
       promptVersion: saved.prompt_version,
     };
-  } catch {
-    throw unavailable("Try again in a moment", "ai");
   }
 }
 
@@ -298,6 +335,10 @@ export async function generateLessonCheckQuestions(
   if (!cleanSkill || !cleanTopic) {
     throw badRequest("Skill key and topic are required");
   }
+  await assertSkillOnPath(db, pathId, cleanSkill);
+  await assertTopicInOutline(db, cleanSkill, params.level, cleanTopic);
+  // A retake number varies the questions; anything else is dropped so no free text reaches the prompt.
+  const salt = params.seedSalt && /^\d{1,6}$/.test(params.seedSalt) ? params.seedSalt : undefined;
 
   let rawQuestions: unknown;
   try {
@@ -305,12 +346,12 @@ export async function generateLessonCheckQuestions(
       task: "lesson_check",
       skillKey: cleanSkill,
       level: params.level,
-      topic: `${cleanTopic}${params.seedSalt ? ` [${params.seedSalt}]` : ""}`,
+      topic: `${cleanTopic}${salt ? ` [${salt}]` : ""}`,
       promptVersion: env.promptVersion,
     });
     rawQuestions = res.data?.questions;
-  } catch {
-    throw unavailable("Try again in a moment", "ai");
+  } catch (err) {
+    throw aiFailure(err);
   }
 
   const parsedList = z

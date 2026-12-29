@@ -126,4 +126,16 @@ describe("Firebase Admin token verifier", () => {
       code: "UNAUTHORIZED",
     });
   });
+
+  it("Google down (network error) gives 503 retryable that points to email login, not 401", async () => {
+    mocks.verifyIdToken.mockRejectedValue(
+      Object.assign(new Error("Error fetching public keys for Google certs"), { code: "app/network-error" }),
+    );
+    const error = await createFirebaseTokenVerifier().verifyIdToken("token").catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as ApiError).status).toBe(503);
+    expect((error as ApiError).toBody().error.retryable).toBe(true);
+    expect((error as ApiError).message).toMatch(/email/i);
+  });
 });
+

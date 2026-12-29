@@ -102,6 +102,10 @@ export function createFirebaseTokenVerifier(): FirebaseTokenVerifier {
         if (code === "auth/id-token-expired") {
           throw unauthorized("Google token expired");
         }
+        // Google itself is down or unreachable: say so, so the learner uses email login instead.
+        if (code === "app/network-error" || code === "auth/internal-error" || /ECONN|ETIMEDOUT|ENOTFOUND|EAI_AGAIN/.test(String(error))) {
+          throw unavailable("Google sign-in is not answering. Sign in with your email and password.");
+        }
         throw unauthorized("Invalid Google token");
       }
 

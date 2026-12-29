@@ -48,7 +48,14 @@ export async function generatePath(
   if (!user.rowCount) throw unauthorized("This account no longer exists");
 
   const verified = await verifiedLevels(pool, studentId);
-  // TODO: when onboarding stores the learner's target role, read it here and make roleId optional.
+  // No roleId in the request: use the role the learner chose in onboarding or on the roles page.
+  if (!roleId) {
+    const saved = await pool.query<{ role_id: string }>(
+      `SELECT r.role_id FROM student_profile sp JOIN roles r ON r.role_name = sp.target_role WHERE sp.user_id = $1`,
+      [studentId],
+    );
+    roleId = saved.rows[0]?.role_id ?? null;
+  }
 
   // Undecided learner: no role, no learning_path row, the six Foundation skills (FR-B14).
   if (!roleId) {

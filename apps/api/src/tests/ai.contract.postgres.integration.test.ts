@@ -86,7 +86,7 @@ describe.skipIf(!runPgTests)("API <-> AI service contract (real PostgreSQL, stan
   });
 
   it("builds a lesson from the AI service's real reply", async () => {
-    const lesson = await getTopicLesson(getPool(), userId, pathId, { skillKey: "python", topic: "Variables", level: 1 });
+    const lesson = await getTopicLesson(getPool(), userId, pathId, { skillKey: "python", topic: "Topic 2", level: 1 });
     expect(lesson.content).toMatchObject({ objectives: "What you will learn", summary: "Key takeaways" });
     expect(calls).toContain("lesson");
   });
@@ -94,7 +94,7 @@ describe.skipIf(!runPgTests)("API <-> AI service contract (real PostgreSQL, stan
   it("builds a lesson check from the real reply and keeps the answers on the server", async () => {
     const { questions, answerKey } = await generateLessonCheckQuestions(getPool(), userId, pathId, {
       skillKey: "python",
-      topic: "Variables",
+      topic: "Topic 2", // lessons and checks are only for topics of the outline above
       level: 1,
     });
     expect(questions).toHaveLength(5);

@@ -103,6 +103,33 @@ describe("onboarding form API", () => {
     ]);
   });
 
+  itDb("accepts the role name the web form sends and reads back the slug", async () => {
+    const { auth } = await newLearner();
+    const post = await request(app)
+      .post("/api/v1/onboarding/form")
+      .set("Authorization", auth)
+      .send({ ...valid, targetRole: "Backend Development" });
+    expect(post.status).toBe(201);
+    const get = await request(app).get("/api/v1/onboarding/form").set("Authorization", auth);
+    expect(get.body.data.targetRole).toBe("backend-development");
+  });
+
+  itDb("saves formProgress on every PUT step (save after every step)", async () => {
+    const { auth } = await newLearner();
+    const first = await request(app)
+      .put("/api/v1/onboarding/form")
+      .set("Authorization", auth)
+      .send({ qualification: "B.Tech CSE", yearOfStudy: 2, formProgress: 40 });
+    expect(first.status).toBe(200);
+    expect(first.body.data.formProgress).toBe(40);
+    const last = await request(app)
+      .put("/api/v1/onboarding/form")
+      .set("Authorization", auth)
+      .send({ targetRole: "Backend Development", formProgress: 100 });
+    expect(last.status).toBe(200);
+    expect(last.body.data).toMatchObject({ formProgress: 100, targetRole: "backend-development" });
+  });
+
   itDb("rejects bad data with the standard error and saves nothing", async () => {
     const { auth } = await newLearner();
     const bad = { ...valid, qualification: "", yearOfStudy: 0, skillClaims: [{ skillKey: "sql", claimedLevel: 5 }] };

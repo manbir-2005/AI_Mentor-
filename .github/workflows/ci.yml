@@ -34,6 +34,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      # R10: every migration undoes cleanly (up, down all, up again, schema unchanged).
+      - run: bash scripts/check-migration-round-trip.sh
       # Floor 0: the real-database tests run on every push, against a migrated and seeded database.
       - run: npm run migrate
       - run: npm run seed

@@ -20,7 +20,8 @@ Copy-Item .env.example .env          # once; .env is required by Compose
 npm run docker:up                    # docker compose up --build -d
 ```
 
-Compose waits for PostgreSQL and Redis to become healthy, runs the migrations, waits for
+Compose waits for PostgreSQL and Redis to become healthy, runs the migrations and loads the
+seven role seed files (safe to repeat), waits for
 the AI service, then starts the API and finally the web app. First start downloads images
 and installs dependencies; later starts are much faster.
 

@@ -1,10 +1,11 @@
 """Make N learners with a path each on the LOCAL stack, and write tokens for k6."""
-import base64, hashlib, hmac, json, subprocess, sys, time, urllib.request
+import base64, hashlib, hmac, json, os, subprocess, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 N = int(sys.argv[2]) if len(sys.argv) > 2 else 1000
 SECRET = sys.argv[1]
 API = "http://localhost:4000/api/v1"
+PG = os.environ.get("PG_CONTAINER", "ai-mentor-postgres-1")  # another compose project: set PG_CONTAINER
 
 
 def b64(raw: bytes) -> str:
@@ -20,10 +21,10 @@ def token(sub: str) -> str:
 
 sql = (f"INSERT INTO users (email, login_provider) SELECT 'load'||g||'-'||extract(epoch from now())::bigint||'@example.com', 'email' "
        f"FROM generate_series(1,{N}) g RETURNING user_id")
-ids = subprocess.run(["docker", "exec", "ai-mentor-postgres-1", "psql", "-U", "ai_mentor", "-d", "ai_mentor", "-tAc", sql],
+ids = subprocess.run(["docker", "exec", PG, "psql", "-U", "ai_mentor", "-d", "ai_mentor", "-tAc", sql],
                      capture_output=True, text=True, check=True).stdout.split()
 ids = [i for i in ids if len(i) == 36]
-role = subprocess.run(["docker", "exec", "ai-mentor-postgres-1", "psql", "-U", "ai_mentor", "-d", "ai_mentor", "-tAc",
+role = subprocess.run(["docker", "exec", PG, "psql", "-U", "ai_mentor", "-d", "ai_mentor", "-tAc",
                        "select role_id from roles order by role_name limit 1"], capture_output=True, text=True).stdout.strip()
 
 

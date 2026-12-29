@@ -10,7 +10,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
     return (
       <div className="state state--loading" role="status">
         <span className="spinner" aria-hidden="true" />
-        <p>Checking your sessionâ€¦</p>
+        <p>Checking your session…</p>
       </div>
     );
   }

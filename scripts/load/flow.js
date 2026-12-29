@@ -34,10 +34,15 @@ export default function () {
   const r = [
     http.get(`${API}/learning/dashboard`, Object.assign({ tags: { name: "dashboard" } }, h)),
     http.get(`${API}/path/${u.pathId}`, Object.assign({ tags: { name: "path" } }, h)),
-    http.get(`${API}/path/${u.pathId}/items/1/outline?skillKey=python&level=1`, Object.assign({ tags: { name: "outline(cached)" } }, h)),
-    http.get(`${API}/path/${u.pathId}/lessons/variables?skillKey=python&level=1&topic=Variables`, Object.assign({ tags: { name: "lesson(cached)" } }, h)),
-    http.post(`${API}/roles/suggest`, JSON.stringify({}), Object.assign({ tags: { name: "roles/suggest" } }, h)),
+    http.get(`${API}/path/${u.pathId}/items/python/outline?level=1`, Object.assign({ tags: { name: "outline(cached)" } }, h)),
   ];
+  // Lessons are only served for topics in the skill's outline, so take the first one from the reply.
+  let topic = "Topic 1";
+  try { topic = JSON.parse(r[2].body).data.topics[0] || topic; } catch (_) { /* keep the default */ }
+  r.push(
+    http.get(`${API}/path/${u.pathId}/lessons/${encodeURIComponent(topic)}?skillKey=python&level=1`, Object.assign({ tags: { name: "lesson(cached)" } }, h)),
+    http.post(`${API}/roles/suggest`, JSON.stringify({}), Object.assign({ tags: { name: "roles/suggest" } }, h)),
+  );
   check(r, { "no 5xx": (rs) => rs.every((x) => x.status < 500 && x.status !== 0) });
   sleep(1); // think time: one learner action per second
 }

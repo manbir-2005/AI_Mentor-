@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { apiFetch, ApiClientError } from "../api/client";
 import { useRoles, type RoleWithSkills } from "../api/queries";
 import { AsyncState } from "../components/AsyncState";
+import { roleIdForSlug } from "../lib/roles";
 import { ArrowRight, Check, Compass } from "../components/Icons";
 
 const stepTitles = ["Your background", "Direction", "Tools you know", "College syllabus", "Skill ratings"];
@@ -46,7 +47,7 @@ export function OnboardingPage() {
       ...current,
       qualification: p.qualification || current.qualification,
       yearOfStudy: typeof p.yearOfStudy === "number" ? p.yearOfStudy : current.yearOfStudy,
-      targetRole: p.targetRole === "not_sure" ? "not_sure" : (rolesData?.roles.find((r) => r.roleName === p.targetRole)?.roleId ?? current.targetRole),
+      targetRole: !p.targetRole || p.targetRole === "not_sure" ? "not_sure" : (roleIdForSlug(rolesData?.roles ?? [], p.targetRole) ?? current.targetRole),
       languagesAndTools: Array.isArray(p.languagesAndTools) ? p.languagesAndTools : current.languagesAndTools,
       syllabusSubjects: Array.isArray(p.syllabusSubjects) ? p.syllabusSubjects : current.syllabusSubjects,
       skillClaims: Array.isArray(p.skillClaims) ? p.skillClaims : current.skillClaims,
@@ -92,8 +93,9 @@ export function OnboardingPage() {
     setErrorText("");
     try {
       const progress = final ? 100 : Math.round(((step + 1) / stepTitles.length) * 100);
+      // PUT creates the profile on the first step and updates it on every later one (save after every step).
       await apiFetch("/onboarding/form", {
-        method: final ? "POST" : "PUT",
+        method: "PUT",
         body: JSON.stringify({ ...payload(), formProgress: progress }),
       });
       if (final) navigate(roleName === "not_sure" ? "/roles" : "/dashboard");
@@ -111,7 +113,7 @@ export function OnboardingPage() {
         <div>
           <p className="eyebrow">Your profile</p>
           <h1>Let's start with what you know.</h1>
-          <p className="page-lead">Five small steps. Each one saves as you go â€” you can leave and come back.</p>
+          <p className="page-lead">Five small steps. Each one saves as you go — you can leave and come back.</p>
         </div>
         <span className="pill pill--accent"><Compass size={16} /> Step {step + 1} of {stepTitles.length}</span>
       </header>
@@ -151,7 +153,7 @@ export function OnboardingPage() {
             <>
               <p className="surface__label">Direction</p>
               <h2>Which role are you aiming for?</h2>
-              <p className="muted">Pick one, or tell us you're not sure yet â€” we'll rank the paths by fit.</p>
+              <p className="muted">Pick one, or tell us you're not sure yet — we'll rank the paths by fit.</p>
               <AsyncState loading={isPending} error={error} onRetry={() => void refetch()}>
                 <div className="choice-grid">
                   <button type="button" className={`choice${draft.targetRole === "not_sure" ? " is-selected" : ""}`}
@@ -174,7 +176,7 @@ export function OnboardingPage() {
             <>
               <p className="surface__label">Tools</p>
               <h2>What have you used before?</h2>
-              <p className="muted">Tick anything you've written code in. This only sets a starting point â€” the quiz decides your level.</p>
+              <p className="muted">Tick anything you've written code in. This only sets a starting point — the quiz decides your level.</p>
               <div className="chip-grid">
                 {tools.map((tool) => (
                   <button type="button" key={tool}
@@ -190,7 +192,7 @@ export function OnboardingPage() {
             <>
               <p className="surface__label">College syllabus</p>
               <h2>Which subjects have you covered?</h2>
-              <p className="muted">Each ticked subject gives a Beginner head start in its matching skill â€” still unverified.</p>
+              <p className="muted">Each ticked subject gives a Beginner head start in its matching skill — still unverified.</p>
               <div className="choice-grid choice-grid--wide">
                 {subjects.map((subject) => (
                   <button type="button" key={subject}
@@ -235,7 +237,7 @@ export function OnboardingPage() {
               onClick={() => setStep((n) => n - 1)}>Back</button>
             <button className="button" type="button" disabled={busy}
               onClick={() => void save(step === stepTitles.length - 1)}>
-              {busy ? <><span className="spinner spinner--small" /> Savingâ€¦</>
+              {busy ? <><span className="spinner spinner--small" /> Saving…</>
                 : step === stepTitles.length - 1 ? <>Finish setup <ArrowRight size={17} /></> : <>Save &amp; continue <ArrowRight size={17} /></>}
             </button>
           </div>

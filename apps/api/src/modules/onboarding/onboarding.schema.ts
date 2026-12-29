@@ -18,11 +18,14 @@ const fields = {
       }),
     )
     .max(100),
+  /** How far through the five steps the learner is (saved after every step). */
+  formProgress: z.number().int().min(0).max(100),
 };
 
 /** POST /onboarding/form request shape (SRS 6.5.1, FR-A02/A05/A06). */
 export const onboardingSchema = z.object({
   ...fields,
+  formProgress: fields.formProgress.optional(),
   languagesAndTools: fields.languagesAndTools.default([]),
   syllabusSubjects: fields.syllabusSubjects.default([]),
   skillClaims: fields.skillClaims.default([]),
