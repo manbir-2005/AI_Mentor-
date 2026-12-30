@@ -5,22 +5,31 @@ One JSON file per course. The Course Builder writes the draft, a person approves
 
 ## Make a course from a PDF
 
+**Linux / macOS:**
+
 ```bash
 cd services/ai_service
 python -m app.course_builder add path/to/course.pdf --domain "Data Analyst" --licence "Own work"
+```
+
+**Windows PowerShell:**
+
+```powershell
+cd services/ai_service
+python -m app.course_builder add "C:\Users\YourName\Downloads\My Course PDF.pdf" --domain "Data Analyst" --licence "Own work"
 ```
 
 - `--ai manual` is the default: no AI call, the boxes stay empty for a person. `mock` tries the steps out
   with made-up text; `gemini` and `groq` need a key in the environment.
 - `--title "..."` sets the course title when the PDF's own title is missing, wrong or already used.
 - The same PDF twice prints `already exists: <slug>`.
-- If the AI stops answering, run the same command again: it continues at the same chapter.
+- If a `gemini` or `groq` AI request fails, run the same command again: saved progress is resumed from the last completed chapter. In `manual` mode, no AI request is made.
 - PDFs never go into the repository.
 
 ## Approve a draft
 
 1. Read every topic against the PDF. Delete topics that are not lessons; put them in teaching order.
-2. Fill every empty `skillKey`, `level` and `licence`. Fix what `warnings` says.
+2. Fill every empty topic-level `skillKey` and `level`, and the course-level `licence`. Review and fix any `warnings`.
 3. Set `status` to `approved` and run `npm test`: it checks every approved file. Then open a PR.
 
 ## Format
