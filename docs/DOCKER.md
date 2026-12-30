@@ -16,8 +16,11 @@
 Prerequisites: Docker Desktop with Compose v2 (or Docker Engine with the Compose plugin).
 
 ```powershell
-Copy-Item .env.example .env          # once; .env is required by Compose
-npm run docker:up                    # docker compose up --build -d
+if (-not (Test-Path .env)) {
+    Copy-Item .env.example .env
+}
+
+docker compose up --build -d
 ```
 
 Compose waits for PostgreSQL and Redis to become healthy, runs the migrations and loads the
@@ -118,3 +121,4 @@ issues tokens from `/api/v1/auth/register` and `/api/v1/auth/login`, stored unde
 | `migrate` fails with "changed after it was applied" | Restore the original migration file and add changes in a new file. |
 | Web shows "Authentication required" on roles | Expected: there is no login yet; set a token in `localStorage` as described above. |
 | Code edits not reflected | `docker compose restart <service>`; deps/Dockerfile changes need `npm run docker:up`. |
+| `migrate` shows `Exited (0)` | Expected: the one-shot migration job completed successfully. No restart is needed. |

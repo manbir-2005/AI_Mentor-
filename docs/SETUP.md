@@ -275,6 +275,7 @@ code, not reproduced)*.
 | `Missing script: "seed"` or `"dev:token"` | Your fork is older than the merged onboarding PR | Merge `upstream/main` (step 2) and run `npm install` again *(from the code, not reproduced)* |
 | Connection rejected or "SSL/TLS required" with Neon | `?sslmode=require` was dropped from the string | Paste the full string from Neon, including `?sslmode=require` *(from Neon docs, not reproduced)* |
 | Web app keeps sending you to the login page | No valid token in the browser | Run step 13 again and set `ai-mentor.token` in the console |
+| `curl` fails with PowerShell parameter errors | PowerShell may resolve `curl` to `Invoke-WebRequest` | Use `curl.exe` explicitly, as shown in Section 14 |
 
 Note for the team: two migrations share the number `007` (`007_auth.sql`,
 `007_auth_columns.sql`) and two share `008` (`008_phase1_schema_fixes.sql`,
