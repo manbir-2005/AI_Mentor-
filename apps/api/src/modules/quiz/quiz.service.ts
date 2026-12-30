@@ -403,15 +403,9 @@ export async function submitQuiz(
         client,
       );
 
-      // Rebuild flag: needs a migration that adds users.path_needs_rebuild,
-      // agreed with Shreya and TL. Without that column this query fails.
-      await query(
-        `UPDATE users
-         SET path_needs_rebuild = true
-         WHERE user_id = $1`,
-        [userId],
-        client,
-      );
+          // No rebuild flag is needed: the path and the dashboard are worked out from
+          // student_skills each time they are read, so a changed level shows at once (T4-1)
+        
     }
 
     if (
