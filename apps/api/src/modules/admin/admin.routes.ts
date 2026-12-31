@@ -40,5 +40,67 @@ adminRouter.get("/audit", async (_req, res, next) => {
   }
 });
 
+interface AdminCourseTopic {
+  topicKey: string;
+  title: string;
+  skillKey: string;
+  level: number;
+  position: number;
+  roles: string[];
+}
+
+interface AdminCourse {
+  slug: string;
+  title: string;
+  domain: string;
+  licence: string;
+  topics: AdminCourseTopic[];
+}
+
+/** Approved courses with their position-ordered topics and mapped roles in one query (T2-6). */
+adminRouter.get("/courses", async (_req, res, next) => {
+  try {
+    const courses = await query<AdminCourse>(
+      `SELECT
+         c.slug,
+         c.title,
+         c.domain,
+         c.licence,
+         COALESCE(
+           jsonb_agg(
+             jsonb_build_object(
+               'topicKey', t.topic_key,
+               'title', t.title,
+               'skillKey', t.skill_key,
+               'level', t.level,
+               'position', ct.position,
+               'roles', COALESCE(tr.roles, '[]'::jsonb)
+             )
+             ORDER BY ct.position ASC
+           ) FILTER (WHERE ct.topic_key IS NOT NULL),
+           '[]'::jsonb
+         ) AS topics
+       FROM courses c
+       LEFT JOIN course_topics ct ON ct.course_id = c.course_id
+       LEFT JOIN topics t ON t.topic_key = ct.topic_key
+       LEFT JOIN (
+         SELECT
+           s.skill_key,
+           jsonb_agg(DISTINCT r.role_name ORDER BY r.role_name) AS roles
+         FROM skills s
+         JOIN role_skills rs ON rs.skill_id = s.skill_id
+         JOIN roles r ON r.role_id = rs.role_id
+         GROUP BY s.skill_key
+       ) tr ON tr.skill_key = t.skill_key
+       WHERE c.status = 'approved'
+       GROUP BY c.course_id, c.slug, c.title, c.domain, c.licence
+       ORDER BY c.title ASC, c.slug ASC`,
+    );
+    res.json({ courses });
+  } catch (error) {
+    next(error);
+  }
+});
+
 // Prompt versions are Phase 2 (the AI service reads PROMPT_VERSION from its settings): unreachable until then.
 adminRouter.put("/prompts", (_req, _res, next) => next(notFound("Feature is not available")));
