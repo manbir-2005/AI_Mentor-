@@ -17,7 +17,7 @@ repeat request within 5 seconds (NFR-09). Lesson responses may use SSE (`text/ev
 | Learning | `GET /learning/dashboard`, `GET /learning/summary`, `GET /learning/history`, `GET /learning/resources`, `POST /learning/topics/complete`, `POST /learning/topics/:progressId/complete` |
 | AI tutor | `POST /ai/tutor` (question, optional skillKey/level/language), `GET /ai/status` |
 | Account | `POST /auth/password` (authenticated password change; `POST /auth/login` allows 10 failed tries per email and 50 per IP in 15 minutes, then 429) |
-| Admin (admin role only, learners get 403) | `GET /admin/flags`, `GET /admin/roles`, `GET /admin/audit`; `PUT /admin/prompts` answers 404 until prompt versions arrive in Phase 2 |
+| Admin (admin role only, learners get 403) | `GET /admin/flags`, `GET /admin/roles`, `GET /admin/audit`, `GET /admin/courses`; `PUT /admin/prompts` answers 404 until prompt versions arrive in Phase 2 |
 | Public site data | `GET /site/stats`, `GET /site/reviews` (public, counted from PostgreSQL) |
 | Health | `GET /health` (public) |
 
@@ -47,3 +47,37 @@ Every failed request uses one shape so the front end needs no route-specific log
 | 503 | Service unavailable | AI service or provider unreachable |
 
 Routes that are scaffolded but not yet implemented return `501 NOT_IMPLEMENTED`.
+
+## `GET /admin/courses`
+
+Lists approved courses (`courses.status = 'approved'`) for the Course Library. Draft courses are excluded.
+
+- **Auth:** Requires `Authorization: Bearer <JWT>` with `role: "admin"` (`401` if unauthenticated, `403` for non-admin/learner users).
+- **Response (`200 OK`):**
+
+```json
+{
+  "courses": [
+    {
+      "slug": "intro-to-linux-cli",
+      "title": "Introduction to Linux CLI",
+      "domain": "DevOps",
+      "licence": "CC-BY-4.0",
+      "topics": [
+        {
+          "topicKey": "linux_cli.filesystem-navigation",
+          "title": "Filesystem Navigation",
+          "skillKey": "linux_cli",
+          "level": 1,
+          "position": 1,
+          "roles": []
+        }
+      ]
+    }
+  ]
+}
+```
+
+- **Course fields:** `slug` (string), `title` (string), `domain` (string), `licence` (string), `topics` (array ordered by `position` ascending; `[]` when an approved course has no topics).
+- **Topic fields:** `topicKey` (string), `title` (string), `skillKey` (string), `level` (integer `1`–`3`), `position` (positive integer), `roles` (array of unique role names sorted alphabetically whose `role_skills` include the topic's `skill_key`; `[]` when no role maps to that skill).
+- **Empty results:** Returns `{ "courses": [] }` when no approved courses exist.
