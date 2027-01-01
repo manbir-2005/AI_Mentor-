@@ -1,0 +1,66 @@
+{
+  "slug": "python-basics",
+  "title": "Python Basics",
+  "domain": "Data Analyst",
+  "sourceFile": "Python_Basics_Without_Bookmarks.pdf",
+  "sourceSha256": "6058d249832c354818bb2aff4a033d4fe2bbc974b7fc796e3c77200919810ee7",
+  "licence": "Own work",
+  "status": "approved",
+  "aiMode": "manual",
+  "topics": [
+    {
+      "topicKey": "variables-types-and-output",
+      "title": "Variables, types and output",
+      "skillKey": "python",
+      "level": 1,
+      "pages": "1-2",
+      "summary": "Assigning variables, inspecting core data types, and printing formatted output.",
+      "isNew": true
+    },
+    {
+      "topicKey": "conditions-and-loops",
+      "title": "Conditions and loops",
+      "skillKey": "python",
+      "level": 1,
+      "pages": "3-3",
+      "summary": "Branching logic with if/elif/else and iterating over sequences using for and while loops.",
+      "isNew": true
+    },
+    {
+      "topicKey": "strings-and-lists",
+      "title": "Strings and lists",
+      "skillKey": "python",
+      "level": 1,
+      "pages": "4-4",
+      "summary": "Working with text manipulation, indexing, slicing, and mutable list operations.",
+      "isNew": true
+    },
+    {
+      "topicKey": "dictionaries-tuples-and-sets",
+      "title": "Dictionaries, tuples and sets",
+      "skillKey": "python",
+      "level": 1,
+      "pages": "5-5",
+      "summary": "Storing key-value mappings, immutable records, and unique collections with sets.",
+      "isNew": true
+    },
+    {
+      "topicKey": "functions-and-reusable-logic",
+      "title": "Functions and reusable logic",
+      "skillKey": "python",
+      "level": 1,
+      "pages": "6-7",
+      "summary": "Defining reusable functions, passing arguments, and returning computed values.",
+      "isNew": true
+    },
+    {
+      "topicKey": "files-and-error-handling",
+      "title": "Files and error handling",
+      "skillKey": "python",
+      "level": 1,
+      "pages": "8-8",
+      "summary": "Reading and writing files safely and handling runtime exceptions with try/except.",
+      "isNew": true
+    }
+  ]
+}

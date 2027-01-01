@@ -213,7 +213,7 @@ describe.runIf(runPgTests)("Course tables and seeding (T2-1) — Dedicated Postg
     await migrate("up");
     await pool.query(
       `INSERT INTO skills (skill_key, skill_name)
-       VALUES ('linux_cli', 'Linux CLI'), ('networking', 'Networking')
+       VALUES ('linux_cli', 'Linux CLI'), ('networking', 'Networking'), ('python', 'Python'), ('sql', 'SQL')
        ON CONFLICT (skill_key) DO NOTHING`,
     );
   }
