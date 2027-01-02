@@ -4,6 +4,7 @@ from .groq import GroqProvider
 from .mock import MockProvider
 from .registry import get_backup, get_primary
 
+
 __all__ = [
     "Provider",
     "ProviderError",

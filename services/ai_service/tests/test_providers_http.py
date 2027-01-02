@@ -1,13 +1,21 @@
 from dataclasses import replace
 import json
 
+import httpx
+import pytest
+
 import app.config as cfg_mod
 from app.config import settings
+from app.generation.validator import validate_payload
 from app.providers import base as base_mod
 from app.providers import gemini as gemini_mod
 from app.providers import groq as groq_mod
+from app.providers import ollama as ollama_mod
+from app.providers.base import ProviderError
 from app.providers.gemini import GeminiProvider
 from app.providers.groq import GroqProvider
+from app.providers.ollama import OllamaProvider
+from app.providers.registry import get_backup, get_primary
 
 
 class _R:
@@ -41,10 +49,9 @@ def test_shared_client_and_headers(monkeypatch):
     GroqProvider().generate("p", "outline", timeout=3.2)
     assert c2.calls[0]["timeout"] == 3.2
 
+
 def test_one_real_pooled_client_is_shared_and_used(monkeypatch):
     """Not a fake: base.py owns one httpx.Client (keep-alive), and both providers post through it."""
-    import httpx
-
     first = base_mod.get_http_client()
     assert isinstance(first, httpx.Client)
     assert base_mod.get_http_client() is first
@@ -67,3 +74,47 @@ def test_client_is_closed_on_shutdown_and_reopened_after():
         pass
     assert client.is_closed
     assert not base_mod.get_http_client().is_closed
+
+
+def test_ollama_fake_reply_produces_valid_quiz_and_uses_shared_client(monkeypatch):
+    fake_quiz = {
+        "questions": [
+            {
+                "question": f"Sample SQL question {i}?",
+                "options": ["Option A", "Option B", "Option C", "Option D"],
+                "correct_index": 0,
+            }
+            for i in range(10)
+        ]
+    }
+    ollama_reply = {"message": {"role": "assistant", "content": json.dumps(fake_quiz)}}
+    client = _C(ollama_reply)
+    monkeypatch.setattr(base_mod, "get_http_client", lambda: client, raising=False)
+    s = replace(settings, ollama_url="http://localhost:11434", ollama_model="qwen2.5:1.5b")
+    monkeypatch.setattr(ollama_mod, "settings", s, raising=False)
+
+    result = OllamaProvider().generate("Generate a SQL quiz", "quiz", timeout=12.5)
+    validated = validate_payload("quiz", result)
+
+    assert len(validated["questions"]) == 10
+    assert client.calls[0]["url"] == "http://localhost:11434/api/chat"
+    assert client.calls[0]["json"]["model"] == "qwen2.5:1.5b"
+    assert client.calls[0]["json"]["stream"] is False
+    assert client.calls[0]["json"]["format"] == "json"
+    assert client.calls[0]["timeout"] == 12.5
+
+
+def test_ollama_refused_connection_raises_provider_error(monkeypatch):
+    class _RefusedClient:
+        def post(self, url, **kw):
+            raise httpx.ConnectError("Connection refused", request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(base_mod, "get_http_client", lambda: _RefusedClient(), raising=False)
+
+    with pytest.raises(ProviderError, match="Ollama request failed"):
+        OllamaProvider().generate("Generate a SQL quiz", "quiz", timeout=5.0)
+
+
+def test_ollama_registry_uses_groq_backup_never_mock():
+    assert isinstance(get_primary("ollama"), OllamaProvider)
+    assert isinstance(get_backup("ollama"), GroqProvider)
