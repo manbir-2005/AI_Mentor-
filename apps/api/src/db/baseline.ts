@@ -69,6 +69,7 @@ export const ALL_MERGED_BASELINE_MIGRATIONS = [
   "011_quiz_path_rebuild.sql",
   "012_backfill_target_role.sql",
   "013_courses.sql",
+  "014_course_questions.sql",
 ] as const;
 
 const BASELINE_SPECS: TableSpec[] = [
