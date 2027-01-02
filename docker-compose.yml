@@ -151,5 +151,19 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    networks:
+      default:
+        aliases: [ollama.internal]
+    ports:
+      # Bound to this machine only: Ollama is not reachable from the network.
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+
 volumes:
   pgdata:
+  ollama_data:
