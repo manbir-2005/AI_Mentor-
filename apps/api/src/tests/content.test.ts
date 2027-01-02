@@ -329,5 +329,139 @@ describe("content.service unit tests", () => {
       expect(error).toMatchObject({ code: "57P01" });
     });
   });
+
+  describe("course questions first on lesson check (T2-5)", () => {
+    const pathId = "11111111-1111-4111-8111-111111111111";
+    const approvedCourseQuestions = Array.from({ length: 5 }, (_, i) => ({
+      prompt: `Course Q${i + 1}?`,
+      options: ["Opt A", "Opt B", "Opt C", "Opt D"],
+      correct_index: i % 4,
+    }));
+    const aiQuestions = Array.from({ length: 5 }, (_, i) => ({
+      prompt: `AI Q${i + 1}?`,
+      options: ["AI A", "AI B", "AI C", "AI D"],
+      correct_index: (i + 1) % 4,
+    }));
+
+    const courseCheckDb = (courseQuestions: unknown) => ({
+      query: vi.fn(async (sql: string) => {
+        if (/FROM learning_path WHERE path_id/.test(sql) && !/role_skills/.test(sql)) {
+          return { rows: [{ student_id: "student-1" }] };
+        }
+        if (/role_skills/.test(sql)) {
+          return { rows: [{ ok: 1 }] };
+        }
+        if (/FROM topic_outlines/.test(sql) && /\?/.test(sql)) {
+          return { rows: [{ ok: 1 }] };
+        }
+        if (/FROM course_topics/.test(sql)) {
+          return courseQuestions === undefined ? { rows: [] } : { rows: [{ questions: courseQuestions }] };
+        }
+        return { rows: [] };
+      }),
+    }) as never;
+
+    it("uses five valid approved course questions on the first attempt with zero AI calls and never exposes correct_index", async () => {
+      const { generate } = await import("../ai/client");
+      vi.mocked(generate).mockReset();
+
+      const db = courseCheckDb(approvedCourseQuestions);
+      const { questions, answerKey } = await generateLessonCheckQuestions(db, "student-1", pathId, {
+        skillKey: "linux_cli",
+        topic: "Filesystem Navigation",
+        level: 1,
+      });
+
+      expect(generate).not.toHaveBeenCalled();
+      expect(questions).toHaveLength(5);
+      expect(questions.map((q) => q.prompt)).toEqual(approvedCourseQuestions.map((q) => q.prompt));
+      expect(JSON.stringify(questions)).not.toMatch(/correct_index|correctOption|answerKey/);
+      expect(questions.map((q) => answerKey.get(q.questionId))).toEqual([0, 1, 2, 3, 0]);
+
+      const scored = await submitLessonCheck(
+        db,
+        "student-1",
+        pathId,
+        "Filesystem Navigation",
+        {
+          answers: questions.slice(0, 3).map((q, i) => ({ questionId: q.questionId, selectedOption: i % 4 })),
+        },
+        answerKey,
+      );
+      expect(scored.score).toBe(3);
+      expect(scored.passed).toBe(true);
+    });
+
+    it("falls back to AI generation when course questions are missing or empty", async () => {
+      const { generate } = await import("../ai/client");
+      vi.mocked(generate).mockReset();
+      vi.mocked(generate).mockResolvedValue({ success: true, data: { questions: aiQuestions } });
+
+      for (const emptyValue of [undefined, []]) {
+        const { questions } = await generateLessonCheckQuestions(
+          courseCheckDb(emptyValue),
+          "student-1",
+          pathId,
+          { skillKey: "linux_cli", topic: "Filesystem Navigation", level: 1 },
+        );
+        expect(questions.map((q) => q.prompt)).toEqual(aiQuestions.map((q) => q.prompt));
+      }
+      expect(generate).toHaveBeenCalledTimes(2);
+    });
+
+    it("guards jsonb_array_length with CASE/jsonb_typeof and falls back to AI for malformed course questions", async () => {
+      const { generate } = await import("../ai/client");
+      vi.mocked(generate).mockReset();
+      vi.mocked(generate).mockResolvedValue({ success: true, data: { questions: aiQuestions } });
+
+      const malformedValues: unknown[] = [
+        { notAnArray: true },
+        "not an array",
+        null,
+        Array.from({ length: 5 }, (_, i) => ({
+          prompt: i === 2 ? "" : `Bad Q${i + 1}?`,
+          options: ["A", "B", "C", "D"],
+          correct_index: i === 4 ? 9 : 0,
+        })),
+      ];
+
+      for (const malformed of malformedValues) {
+        const db = courseCheckDb(malformed);
+        const { questions } = await generateLessonCheckQuestions(db, "student-1", pathId, {
+          skillKey: "linux_cli",
+          topic: "Filesystem Navigation",
+          level: 1,
+        });
+        expect(questions.map((q) => q.prompt)).toEqual(aiQuestions.map((q) => q.prompt));
+
+        const courseQueryCall = (db as unknown as { query: ReturnType<typeof vi.fn> }).query.mock.calls.find(
+          (args) => /FROM course_topics/.test(String(args[0] ?? "")),
+        );
+        expect(courseQueryCall).toBeDefined();
+        const sql = String(courseQueryCall![0]);
+        expect(sql).toMatch(/CASE[\s\S]*jsonb_typeof\(ct\.questions\)\s*=\s*'array'[\s\S]*THEN[\s\S]*jsonb_array_length\(ct\.questions\)[\s\S]*ELSE\s+0[\s\S]*END\s*=\s*5/i);
+      }
+
+      expect(generate).toHaveBeenCalledTimes(malformedValues.length);
+    });
+
+    it("uses AI-generated questions on a retake even when valid course questions exist", async () => {
+      const { generate } = await import("../ai/client");
+      vi.mocked(generate).mockReset();
+      vi.mocked(generate).mockResolvedValue({ success: true, data: { questions: aiQuestions } });
+
+      const { questions, answerKey } = await generateLessonCheckQuestions(
+        courseCheckDb(approvedCourseQuestions),
+        "student-1",
+        pathId,
+        { skillKey: "linux_cli", topic: "Filesystem Navigation", level: 1, seedSalt: "1" },
+      );
+
+      expect(generate).toHaveBeenCalledTimes(1);
+      expect(questions.map((q) => q.prompt)).toEqual(aiQuestions.map((q) => q.prompt));
+      expect(JSON.stringify(questions)).not.toMatch(/correct_index|correctOption|answerKey/);
+      expect(questions.map((q) => answerKey.get(q.questionId))).toEqual([1, 2, 3, 0, 1]);
+    });
+  });
 });
 

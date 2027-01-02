@@ -7,6 +7,12 @@ import { loadRoleSeeds } from "./seed";
 
 export type CourseStatus = "approved" | "draft";
 
+export interface CourseQuestionSeed {
+  prompt: string;
+  options: string[];
+  correct_index: number;
+}
+
 export interface CourseTopicSeed {
   topic_key: string;
   title: string;
@@ -15,6 +21,7 @@ export interface CourseTopicSeed {
   position: number;
   summary: string;
   pages: string;
+  questions: CourseQuestionSeed[];
 }
 
 export interface CourseSeed {
@@ -131,6 +138,40 @@ export function validateCourseSeed(input: unknown, sourceLabel = "course seed"):
       throw new Error(`${topicContext}: "pages" must be text such as "3-9"`);
     }
 
+    const rawQuestions = rawTopic.questions;
+    if (rawQuestions !== undefined && !Array.isArray(rawQuestions)) {
+      throw new Error(`${topicContext}: "questions" must be an array`);
+    }
+    const questions: CourseQuestionSeed[] = (rawQuestions ?? []).map((rawQuestion, qIndex) => {
+      const qContext = `${topicContext} questions[${qIndex}]`;
+      if (!isPlainObject(rawQuestion)) {
+        throw new Error(`${qContext}: question must be an object`);
+      }
+      const prompt = requireNonEmptyString(rawQuestion, "prompt", qContext);
+      const rawOptions = rawQuestion.options;
+      if (
+        !Array.isArray(rawOptions) ||
+        rawOptions.length !== 4 ||
+        rawOptions.some((opt) => typeof opt !== "string" || opt.trim().length === 0)
+      ) {
+        throw new Error(`${qContext}: "options" must contain exactly 4 non-empty strings`);
+      }
+      const correctIndex = rawQuestion.correct_index;
+      if (
+        typeof correctIndex !== "number" ||
+        !Number.isInteger(correctIndex) ||
+        correctIndex < 0 ||
+        correctIndex > 3
+      ) {
+        throw new Error(`${qContext}: "correct_index" must be an integer between 0 and 3`);
+      }
+      return {
+        prompt,
+        options: rawOptions.map((opt) => (opt as string).trim()),
+        correct_index: correctIndex,
+      };
+    });
+
     return {
       topic_key: topicKey,
       title: topicTitle,
@@ -139,6 +180,7 @@ export function validateCourseSeed(input: unknown, sourceLabel = "course seed"):
       position: index + 1, // the order in the file is the order in the course
       summary: rawSummary ?? "",
       pages: rawPages ?? "",
+      questions,
     };
   });
 
@@ -254,9 +296,16 @@ export async function seedCourses(
         [topic.topic_key, topic.title, topic.skill_key, topic.level],
       );
       await client.query(
-        `INSERT INTO course_topics (course_id, topic_key, position, summary, pages)
-         VALUES ($1, $2, $3, $4, $5)`,
-        [courseId, topic.topic_key, topic.position, topic.summary, topic.pages],
+        `INSERT INTO course_topics (course_id, topic_key, position, summary, pages, questions)
+         VALUES ($1, $2, $3, $4, $5, $6::jsonb)`,
+        [
+          courseId,
+          topic.topic_key,
+          topic.position,
+          topic.summary,
+          topic.pages,
+          JSON.stringify(topic.questions),
+        ],
       );
       topicCount += 1;
     }

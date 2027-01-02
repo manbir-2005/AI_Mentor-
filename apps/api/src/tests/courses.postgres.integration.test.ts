@@ -195,6 +195,55 @@ describe("Course seed validation (T2-1)", () => {
       expect(() => loadCourseSeeds(dir)).toThrow(/conflict.*topicKey/i);
     });
   });
+
+  it("validates approved course topic questions and rejects invalid entries", () => {
+    const validQuestions = Array.from({ length: 5 }, (_, i) => ({
+      prompt: `Question ${i + 1}?`,
+      options: ["A", "B", "C", "D"],
+      correct_index: i % 4,
+    }));
+    const topic = (makeCourseFixture().topics as Record<string, unknown>[])[0];
+
+    const validCourse = validateCourseSeed(
+      makeCourseFixture({ topics: [{ ...topic, questions: validQuestions }] }),
+    );
+    expect(validCourse!.topics[0].questions).toEqual(validQuestions);
+
+    expect(() =>
+      validateCourseSeed(makeCourseFixture({ topics: [{ ...topic, questions: "not-an-array" }] })),
+    ).toThrow(/questions/i);
+    expect(() =>
+      validateCourseSeed(
+        makeCourseFixture({
+          topics: [{ ...topic, questions: [{ prompt: "   ", options: ["A", "B", "C", "D"], correct_index: 0 }] }],
+        }),
+      ),
+    ).toThrow(/prompt/i);
+    expect(() =>
+      validateCourseSeed(
+        makeCourseFixture({
+          topics: [{ ...topic, questions: [{ prompt: "Q?", options: ["A", "B", "C"], correct_index: 0 }] }],
+        }),
+      ),
+    ).toThrow(/options/i);
+    expect(() =>
+      validateCourseSeed(
+        makeCourseFixture({
+          topics: [{ ...topic, questions: [{ prompt: "Q?", options: ["A", "", "C", "D"], correct_index: 0 }] }],
+        }),
+      ),
+    ).toThrow(/options/i);
+
+    for (const badIndex of [-1, 4, 1.5, "0", undefined]) {
+      expect(() =>
+        validateCourseSeed(
+          makeCourseFixture({
+            topics: [{ ...topic, questions: [{ prompt: "Q?", options: ["A", "B", "C", "D"], correct_index: badIndex }] }],
+          }),
+        ),
+      ).toThrow(/correct_index/i);
+    }
+  });
 });
 
 describe.runIf(runPgTests)("Course tables and seeding (T2-1) — Dedicated PostgreSQL", () => {
@@ -546,10 +595,58 @@ describe.runIf(runPgTests)("Course tables and seeding (T2-1) — Dedicated Postg
     expect((await pool.query(`SELECT count(*)::int AS n FROM topics WHERE topic_key = 'topic_one'`)).rows[0].n).toBe(1);
   });
 
-  it("drops course_topics, topics, and courses cleanly on migration 013 down and reapplies cleanly", async () => {
+  it("persists approved course topic questions in course_topics.questions", async () => {
+    const questions = Array.from({ length: 5 }, (_, i) => ({
+      prompt: `Linux Q${i + 1}?`,
+      options: ["Option A", "Option B", "Option C", "Option D"],
+      correct_index: i % 4,
+    }));
+    const topics = makeCourseFixture().topics as Record<string, unknown>[];
+    writeJson(
+      tempCoursesDir,
+      "course-with-questions.json",
+      makeCourseFixture({
+        slug: "linux-with-questions",
+        sourceSha256: HASH_C,
+        topics: [{ ...topics[0], questions }, topics[1]],
+      }),
+    );
+
+    const client = await getPool().connect();
+    try {
+      await client.query("BEGIN");
+      await seedCourses(client, tempCoursesDir);
+      await client.query("COMMIT");
+
+      const res = await client.query<{ topic_key: string; questions: unknown }>(
+        `SELECT ct.topic_key, ct.questions
+         FROM course_topics ct
+         JOIN courses c ON c.course_id = ct.course_id
+         WHERE c.slug = 'linux-with-questions'
+         ORDER BY ct.position`,
+      );
+      expect(res.rows).toEqual([
+        { topic_key: "linux_navigation", questions },
+        { topic_key: "linux_permissions", questions: [] },
+      ]);
+    } finally {
+      client.release();
+    }
+  });
+
+  it("drops course_topics.questions on migration 014 down and drops course tables on 013 down", async () => {
     const pool = getPool();
-    const down = await migrate("down", { steps: 1 });
-    expect(down).toEqual(["013_courses.sql"]);
+    const down014 = await migrate("down", { steps: 1 });
+    expect(down014).toEqual(["014_course_questions.sql"]);
+
+    const questionColDown = await pool.query(
+      `SELECT 1 FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = 'course_topics' AND column_name = 'questions'`,
+    );
+    expect(questionColDown.rowCount).toBe(0);
+
+    const down013 = await migrate("down", { steps: 1 });
+    expect(down013).toEqual(["013_courses.sql"]);
 
     const remaining = await pool.query<{ tablename: string }>(
       `SELECT tablename FROM pg_tables
@@ -562,7 +659,7 @@ describe.runIf(runPgTests)("Course tables and seeding (T2-1) — Dedicated Postg
     expect(skills.rowCount).toBe(1);
 
     const up = await migrate("up");
-    expect(up).toEqual(["013_courses.sql"]);
+    expect(up).toEqual(["013_courses.sql", "014_course_questions.sql"]);
 
     const restored = await pool.query<{ tablename: string }>(
       `SELECT tablename FROM pg_tables
@@ -574,5 +671,11 @@ describe.runIf(runPgTests)("Course tables and seeding (T2-1) — Dedicated Postg
       "courses",
       "topics",
     ]);
+
+    const questionColUp = await pool.query(
+      `SELECT 1 FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = 'course_topics' AND column_name = 'questions'`,
+    );
+    expect(questionColUp.rowCount).toBe(1);
   });
 });

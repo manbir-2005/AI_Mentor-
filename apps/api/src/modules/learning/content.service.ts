@@ -323,6 +323,36 @@ export async function getTopicLesson(
   }
 }
 
+const lessonCheckQuestionsSchema = z
+  .array(
+    z.object({
+      questionId: z.string().optional(),
+      prompt: z.string().trim().min(1),
+      options: z.array(z.string().trim().min(1)).length(4),
+      correct_index: z.number().int().min(0).max(3), // the AI service and Course Builder field name
+    }),
+  )
+  .length(5);
+
+function buildLessonCheckDelivery(
+  items: z.infer<typeof lessonCheckQuestionsSchema>,
+): { questions: LessonCheckQuestion[]; answerKey: Map<string, number> } {
+  const questions: LessonCheckQuestion[] = [];
+  const answerKey = new Map<string, number>();
+
+  for (const item of items) {
+    const qid = item.questionId || crypto.randomUUID();
+    questions.push({
+      questionId: qid,
+      prompt: item.prompt,
+      options: item.options,
+    });
+    answerKey.set(qid, item.correct_index);
+  }
+
+  return { questions, answerKey };
+}
+
 export async function generateLessonCheckQuestions(
   db: Db,
   studentId: string,
@@ -337,8 +367,34 @@ export async function generateLessonCheckQuestions(
   }
   await assertSkillOnPath(db, pathId, cleanSkill);
   await assertTopicInOutline(db, cleanSkill, params.level, cleanTopic);
+  const isRetake = params.seedSalt !== undefined && params.seedSalt.trim().length > 0;
   // A retake number varies the questions; anything else is dropped so no free text reaches the prompt.
   const salt = params.seedSalt && /^\d{1,6}$/.test(params.seedSalt) ? params.seedSalt : undefined;
+
+  if (!isRetake) {
+    const courseRows = await db.query<{ questions: unknown }>(
+      `SELECT ct.questions
+         FROM course_topics ct
+         JOIN courses c ON c.course_id = ct.course_id
+         JOIN topics t ON t.topic_key = ct.topic_key
+        WHERE c.status = 'approved'
+          AND t.skill_key = $1
+          AND LOWER(BTRIM(t.title)) = LOWER(BTRIM($2))
+          AND t.level = $3
+          AND CASE
+                WHEN jsonb_typeof(ct.questions) = 'array'
+                THEN jsonb_array_length(ct.questions)
+                ELSE 0
+              END = 5
+        ORDER BY c.slug ASC, ct.position ASC
+        LIMIT 1`,
+      [cleanSkill, cleanTopic, params.level],
+    );
+    const parsedCourse = lessonCheckQuestionsSchema.safeParse(courseRows.rows[0]?.questions);
+    if (parsedCourse.success) {
+      return buildLessonCheckDelivery(parsedCourse.data);
+    }
+  }
 
   let rawQuestions: unknown;
   try {
@@ -354,36 +410,13 @@ export async function generateLessonCheckQuestions(
     throw aiFailure(err);
   }
 
-  const parsedList = z
-    .array(
-      z.object({
-        questionId: z.string().optional(),
-        prompt: z.string().trim().min(1),
-        options: z.array(z.string().trim().min(1)).length(4),
-        correct_index: z.number().int().min(0).max(3), // the AI service field name
-      }),
-    )
-    .length(5)
-    .safeParse(rawQuestions);
+  const parsedList = lessonCheckQuestionsSchema.safeParse(rawQuestions);
 
   if (!parsedList.success) {
     throw unprocessable("Lesson check must contain exactly 5 valid questions");
   }
 
-  const questions: LessonCheckQuestion[] = [];
-  const answerKey = new Map<string, number>();
-
-  for (const item of parsedList.data) {
-    const qid = item.questionId || crypto.randomUUID();
-    questions.push({
-      questionId: qid,
-      prompt: item.prompt,
-      options: item.options,
-    });
-    answerKey.set(qid, item.correct_index);
-  }
-
-  return { questions, answerKey };
+  return buildLessonCheckDelivery(parsedList.data);
 }
 
 export async function submitLessonCheck(
